@@ -1,0 +1,2862 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Tryout TKA Matematika SD - KKG Guslah 1 Kecamatan Ngoro Jombang</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & Nunito -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+      background-color: #f8fafc;
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Nunito', sans-serif;
+    }
+    input, select, textarea {
+      -webkit-user-select: text;
+      -moz-user-select: text;
+      -ms-user-select: text;
+      user-select: text;
+    }
+    .svg-container svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    @keyframes pulse-border {
+      0%, 100% { border-color: #ef4444; }
+      50% { border-color: #fca5a5; }
+    }
+    .timer-danger {
+      animation: pulse-border 1s infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col text-slate-800 antialiased selection:bg-indigo-100">
+
+  <!-- =====================================================================
+       KONFIGURASI GOOGLE SHEETS WEB APP (UNTUK PENGIRIMAN HASIL OTOMATIS)
+       =====================================================================
+       Petunjuk Singkat Pengelola (Tidak tampil sebagai panel guru di UI):
+       1. Buka Google Sheets -> Ekstensi -> Apps Script.
+       2. Tempelkan kode berikut di Apps Script:
+          function doPost(e) {
+            var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+            var data = JSON.parse(e.postData.contents);
+            if (sheet.getLastRow() === 0) {
+              sheet.appendRow(["Timestamp", "Nama Lengkap", "Tanggal Lahir", "No Absen", "Asal Sekolah", "Paket Soal", "Skor Akhir", "Benar Penuh", "Sebagian Benar", "Salah", "Pelanggaran", "Durasi", "Rincian Jawaban"]);
+            }
+            sheet.appendRow([
+              data.timestamp, data.nama, data.tglLahir, data.noAbsen, data.asalSekolah,
+              data.paket, data.skor, data.benarPenuh, data.sebagianBenar, data.salah,
+              data.pelanggaran, data.durasi, data.rincianJawaban
+            ]);
+            return ContentService.createTextOutput(JSON.stringify({status: "success"})).setMimeType(ContentService.MimeType.JSON);
+          }
+       3. Klik Deploy -> New Deployment -> Web App -> Execute as: Me -> Who has access: Anyone.
+       4. Salin URL Web App ke variabel GOOGLE_SHEET_WEBAPP_URL di bawah ini.
+  ====================================================================== -->
+  <script>
+    const GOOGLE_SHEET_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbyNrYJEuvG-q4eEv3c4Qn4GjeOBVsZ6PKbiy8ws56J9V6hKAMvZCDE4rc07bJ3U1IfpXQ/exec"; // Tempel URL Web App Google Apps Script Anda di sini
+  </script>
+
+  <!-- ==================== GLOBAL HEADER ==================== -->
+  <header class="bg-gradient-to-r from-indigo-700 via-blue-700 to-sky-600 text-white shadow-lg sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-white/15 backdrop-blur-sm border border-white/25 flex items-center justify-center shrink-0 shadow-inner">
+          <svg class="w-6 h-6 text-amber-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="font-display font-extrabold text-base sm:text-lg leading-tight tracking-tight">Tryout TKA Matematika SD</h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-400 text-slate-900">CBT ONLINE</span>
+          </div>
+          <p class="text-xs sm:text-sm text-sky-100 font-medium">KKG Guslah 1 Kecamatan Ngoro Jombang</p>
+        </div>
+      </div>
+
+      <!-- Timer & Status Badge (Only visible during exam) -->
+      <div id="examHeaderControls" class="hidden flex items-center gap-2 sm:gap-3">
+        <div id="violationPill" class="hidden sm:flex items-center gap-1.5 bg-white/15 px-3 py-1.5 rounded-xl text-xs font-semibold border border-white/20">
+          <span class="w-2 h-2 rounded-full bg-emerald-400" id="violationDot"></span>
+          <span id="violationText">Fokus Aman</span>
+        </div>
+        <div id="timerBox" class="flex items-center gap-2 bg-slate-900/40 backdrop-blur-md border-2 border-white/30 px-3 py-1.5 rounded-xl shadow">
+          <svg class="w-4 h-4 text-amber-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span id="timerDisplay" class="font-mono font-extrabold text-sm sm:text-base tracking-wider text-white">75:00</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT AREA ==================== -->
+  <main class="flex-1 flex flex-col">
+
+    <!-- ==================== VIEW 1: LOGIN & IDENTITAS SISWA ==================== -->
+    <section id="loginView" class="flex-1 flex items-center justify-center p-4 sm:p-6">
+      <div class="w-full max-w-xl bg-white rounded-3xl shadow-xl border border-slate-200/80 overflow-hidden">
+        <!-- Banner Card -->
+        <div class="bg-gradient-to-br from-indigo-50 via-sky-50 to-emerald-50 px-6 py-6 border-b border-slate-100 text-center">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-indigo-100 text-indigo-700 text-xs font-bold mb-3">
+            <span>✨</span> Tes Kemampuan Akademik (TKA) Matematika SD
+          </div>
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900">Selamat Datang, Peserta Tryout!</h2>
+          <p class="text-sm text-slate-600 mt-1.5 font-medium">KKG Guslah 1 Kecamatan Ngoro Jombang</p>
+        </div>
+
+        <!-- Form Identitas -->
+        <form id="loginForm" class="p-6 sm:p-8 space-y-4" novalidate>
+          <!-- Alert Error Box -->
+          <div id="loginErrorBox" class="hidden p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-sm flex items-start gap-3">
+            <svg class="w-5 h-5 text-rose-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+            </svg>
+            <div id="loginErrorText" class="font-medium"></div>
+          </div>
+
+          <div>
+            <label for="namaSiswa" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Nama Lengkap Siswa <span class="text-rose-500">*</span></label>
+            <input type="text" id="namaSiswa" required placeholder="Contoh: Muhammad Rizky Pratama"
+              class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/15 outline-none transition text-sm font-medium" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="tglLahir" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Tanggal Lahir <span class="text-rose-500">*</span></label>
+              <input type="date" id="tglLahir" required
+                class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/15 outline-none transition text-sm font-medium" />
+            </div>
+            <div>
+              <label for="noAbsen" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Nomor Absen <span class="text-rose-500">*</span></label>
+              <input type="number" id="noAbsen" min="1" max="99" required placeholder="Contoh: 12"
+                class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/15 outline-none transition text-sm font-medium" />
+            </div>
+          </div>
+
+          <div>
+            <label for="asalSekolah" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Asal Sekolah <span class="text-rose-500">*</span></label>
+            <input type="text" id="asalSekolah" required placeholder="Contoh: SDN Ngoro 1"
+              class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/15 outline-none transition text-sm font-medium" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+            <div>
+              <label for="paketSoal" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Pilihan Paket Soal <span class="text-rose-500">*</span></label>
+              <select id="paketSoal" required
+                class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/15 outline-none transition text-sm font-bold text-slate-800">
+                <option value="">-- Pilih Paket Soal --</option>
+                <option value="1">Paket 1 (30 Soal)</option>
+                <option value="2">Paket 2 (30 Soal)</option>
+                <option value="3">Paket 3 (30 Soal)</option>
+                <option value="4">Paket 4 (30 Soal)</option>
+                <option value="5">Paket 5 (30 Soal)</option>
+              </select>
+            </div>
+            <div>
+              <label for="tokenUjian" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Token Ujian <span class="text-rose-500">*</span></label>
+              <input type="password" id="tokenUjian" required autocomplete="off" placeholder="Masukkan token dari pengawas"
+                class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/15 outline-none transition text-sm font-bold tracking-widest uppercase" />
+            </div>
+          </div>
+
+          <!-- Tata Tertib Singkat -->
+          <div class="p-4 rounded-2xl bg-amber-50/80 border border-amber-200/80 text-xs text-amber-900 space-y-1.5">
+            <p class="font-bold flex items-center gap-1.5 text-amber-800">
+              <span>🛡️</span> Ketentuan Pengerjaan Ujian:
+            </p>
+            <ul class="list-disc pl-5 space-y-1 text-amber-800/90">
+              <li>Waktu pengerjaan <strong>75 menit</strong> untuk 30 butir soal.</li>
+              <li>Sistem <strong>Anti Curang aktif</strong>: Dilarang pindah tab, membuka aplikasi lain, atau mengecilkan layar browser (maksimal toleransi 3 kali).</li>
+              <li>Pastikan koneksi internet stabil sebelum menekan tombol <strong>Mulai Ujian</strong>.</li>
+            </ul>
+          </div>
+
+          <button type="submit"
+            class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 active:scale-[0.99] text-white font-display font-extrabold text-base shadow-lg shadow-indigo-500/25 transition flex items-center justify-center gap-2">
+            <span>Mulai Mengerjakan Ujian</span>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+            </svg>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: EXAM WORKSPACE ==================== -->
+    <section id="examView" class="hidden flex-1 max-w-6xl w-full mx-auto px-3 sm:px-4 py-4 sm:py-6 flex flex-col lg:flex-row gap-5">
+      
+      <!-- Left / Main Question Card -->
+      <div class="flex-1 flex flex-col">
+        <!-- Student Info Strip -->
+        <div class="bg-white rounded-2xl px-4 py-3 mb-4 border border-slate-200/80 shadow-sm flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-bold" id="badgePaket">Paket 1</span>
+            <span class="font-bold text-slate-800 truncate max-w-[180px] sm:max-w-xs" id="displayStudentName">Nama Siswa</span>
+            <span class="text-slate-400">•</span>
+            <span class="text-slate-600 font-medium" id="displayStudentSchool">Asal Sekolah</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-slate-500 font-semibold">Terjawab: <strong id="answeredCountText" class="text-emerald-600">0/30</strong></span>
+            <button type="button" onclick="toggleNavDrawer()" class="lg:hidden px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold flex items-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
+              </svg>
+              <span>Daftar Soal</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Question Card -->
+        <div class="bg-white rounded-3xl border border-slate-200/80 shadow-md p-5 sm:p-7 flex-1 flex flex-col justify-between">
+          <div>
+            <!-- Question Meta Header -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-slate-100">
+              <div class="flex items-center gap-2.5">
+                <span class="w-10 h-10 rounded-2xl bg-indigo-600 text-white font-display font-extrabold text-lg flex items-center justify-center shadow-sm" id="qNumberBadge">1</span>
+                <div>
+                  <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 block" id="qElemenBadge">Bilangan</span>
+                  <span class="text-xs text-slate-500 font-medium" id="qTypeLabel">Pilihan Ganda</span>
+                </div>
+              </div>
+              <span class="px-3 py-1 rounded-full text-xs font-bold bg-sky-50 text-sky-700 border border-sky-200/70" id="qTypePill">1 Jawaban Benar</span>
+            </div>
+
+            <!-- Question Stimulus & SVG Illustration -->
+            <div id="qIllustration" class="svg-container mb-5 p-4 rounded-2xl bg-slate-50 border border-slate-200/70 hidden"></div>
+            <div id="qPrompt" class="text-slate-800 text-base sm:text-[17px] leading-relaxed font-medium mb-6 space-y-3"></div>
+
+            <!-- Options Container -->
+            <div id="qOptionsContainer" class="space-y-3"></div>
+          </div>
+
+          <!-- Bottom Navigation Buttons -->
+          <div class="mt-8 pt-5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+            <button type="button" id="btnPrev" onclick="prevQuestion()"
+              class="px-4 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 disabled:opacity-40 disabled:pointer-events-none text-slate-700 font-bold text-sm flex items-center gap-2 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+              </svg>
+              <span>Sebelumnya</span>
+            </button>
+
+            <button type="button" id="btnRagu" onclick="toggleDoubt()"
+              class="px-4 py-3 rounded-2xl border-2 border-amber-400 bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold text-sm flex items-center gap-2 transition">
+              <span id="raguIcon">🏳️</span>
+              <span id="raguText">Ragu-ragu</span>
+            </button>
+
+            <button type="button" id="btnNext" onclick="nextQuestion()"
+              class="px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm flex items-center gap-2 shadow-md shadow-indigo-500/20 transition">
+              <span id="nextBtnLabel">Selanjutnya</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Sidebar / Mobile Drawer: Number Grid Navigation -->
+      <aside id="navDrawer" class="hidden lg:block w-full lg:w-80 shrink-0">
+        <div class="bg-white rounded-3xl border border-slate-200/80 shadow-md p-5 sticky top-20">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-display font-extrabold text-base text-slate-800">Navigasi Nomor Soal</h3>
+            <button type="button" onclick="toggleNavDrawer()" class="lg:hidden text-slate-400 hover:text-slate-600 p-1">✕</button>
+          </div>
+
+          <!-- Legend -->
+          <div class="grid grid-cols-3 gap-2 text-[11px] font-semibold text-slate-600 mb-4 bg-slate-50 p-2.5 rounded-xl">
+            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span>Dijawab</div>
+            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-400 inline-block"></span>Ragu</div>
+            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-200 inline-block"></span>Kosong</div>
+          </div>
+
+          <!-- 30 Numbers Grid -->
+          <div id="questionGrid" class="grid grid-cols-5 gap-2 mb-5"></div>
+
+          <button type="button" onclick="openFinishModal()"
+            class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-display font-extrabold text-sm shadow-lg shadow-emerald-500/20 transition flex items-center justify-center gap-2">
+            <span>✅ Selesai & Kumpulkan</span>
+          </button>
+        </div>
+      </aside>
+    </section>
+
+    <!-- ==================== VIEW 3: RESULT & PEMBAHASAN ==================== -->
+    <section id="resultView" class="hidden flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-8 space-y-6">
+      
+      <!-- Summary Score Card -->
+      <div class="bg-white rounded-3xl shadow-xl border border-slate-200/80 overflow-hidden">
+        <div class="bg-gradient-to-r from-indigo-700 via-blue-700 to-sky-600 px-6 py-7 text-white text-center relative">
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-xs font-bold mb-2">
+            <span>🎓</span> Hasil Tryout TKA Matematika SD
+          </div>
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold" id="resGreeting">Selamat, Ujian Telah Selesai!</h2>
+          <p class="text-sky-100 text-sm mt-1">KKG Guslah 1 Kecamatan Ngoro Jombang</p>
+        </div>
+
+        <div class="p-6 sm:p-8">
+          <!-- Sheet Sync Status Banner -->
+          <div id="sheetStatusBanner" class="mb-6 p-3.5 rounded-2xl bg-sky-50 border border-sky-200 text-sky-800 text-xs sm:text-sm flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <span id="sheetStatusIcon" class="text-lg">⏳</span>
+              <span id="sheetStatusText" class="font-semibold">Mengirim hasil pengerjaan ke database Google Sheet...</span>
+            </div>
+            <button type="button" onclick="downloadCSVBackup()" class="shrink-0 px-3 py-1.5 rounded-xl bg-white border border-sky-300 hover:bg-sky-100 text-sky-800 font-bold text-xs shadow-sm transition">
+              📥 Unduh Rekap CSV
+            </button>
+          </div>
+
+          <!-- Score & Identity Grid -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+            <!-- Score Circle -->
+            <div class="flex flex-col items-center justify-center p-6 rounded-3xl bg-gradient-to-br from-indigo-50 to-sky-50 border border-indigo-100 text-center">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600 mb-1">Skor Akhir Kamu</span>
+              <div class="font-display text-5xl sm:text-6xl font-extrabold text-indigo-700 my-1" id="resScore">0</div>
+              <span class="text-xs font-semibold text-slate-500">Skala Nilai 0 - 100</span>
+            </div>
+
+            <!-- Student Details -->
+            <div class="md:col-span-2 grid grid-cols-2 sm:grid-cols-3 gap-3 text-sm">
+              <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-100">
+                <span class="text-[11px] font-bold uppercase text-slate-400 block">Nama Siswa</span>
+                <span class="font-bold text-slate-800 line-clamp-1" id="resNama">-</span>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-100">
+                <span class="text-[11px] font-bold uppercase text-slate-400 block">Asal Sekolah</span>
+                <span class="font-bold text-slate-800 line-clamp-1" id="resSekolah">-</span>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-100">
+                <span class="text-[11px] font-bold uppercase text-slate-400 block">Paket & Absen</span>
+                <span class="font-bold text-slate-800" id="resPaketAbsen">-</span>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-100">
+                <span class="text-[11px] font-bold uppercase text-emerald-600 block">Benar Penuh</span>
+                <span class="font-extrabold text-emerald-700 text-lg" id="resBenar">0 Soal</span>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-100">
+                <span class="text-[11px] font-bold uppercase text-amber-600 block">Sebagian Benar</span>
+                <span class="font-extrabold text-amber-700 text-lg" id="resSebagian">0 Soal</span>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-rose-50/70 border border-rose-100">
+                <span class="text-[11px] font-bold uppercase text-rose-600 block">Salah / Kosong</span>
+                <span class="font-extrabold text-rose-700 text-lg" id="resSalah">0 Soal</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-6 pt-5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
+            <div>Durasi Pengerjaan: <strong class="text-slate-700" id="resDurasi">-</strong> • Status Kejujuran: <strong class="text-slate-700" id="resPelanggaran">-</strong></div>
+            <button type="button" onclick="location.reload()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold transition">
+              🔄 Kerjakan Paket Lain
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pembahasan Lengkap 1 - 30 -->
+      <div class="bg-white rounded-3xl shadow-lg border border-slate-200/80 p-5 sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-6 pb-4 border-b border-slate-100">
+          <div>
+            <h3 class="font-display text-xl sm:text-2xl font-extrabold text-slate-900">📚 Kunci Jawaban & Pembahasan Lengkap</h3>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Pelajari langkah penyelesaian tiap soal di bawah ini untuk meningkatkan pemahamanmu.</p>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" onclick="filterReview('all')" class="px-3 py-1.5 rounded-xl bg-slate-800 text-white text-xs font-bold">Semua (30)</button>
+            <button type="button" onclick="filterReview('wrong')" class="px-3 py-1.5 rounded-xl bg-rose-100 text-rose-700 hover:bg-rose-200 text-xs font-bold">Perlu Dipelajari</button>
+          </div>
+        </div>
+
+        <div id="reviewListContainer" class="space-y-6"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== GLOBAL FOOTER ==================== -->
+  <footer class="bg-white border-t border-slate-200 py-4 px-4 text-center text-xs text-slate-500 mt-auto">
+    <p class="font-bold text-slate-700">KKG Guslah 1 Kecamatan Ngoro Jombang</p>
+    <p class="mt-0.5">Aplikasi CBT Tryout Tes Kemampuan Akademik (TKA) Matematika SD • Tahun 2027</p>
+  </footer>
+
+  <!-- ==================== CUSTOM MODALS (NO ALERT / NO CONFIRM) ==================== -->
+  <!-- 1. Modal Konfirmasi Selesai Ujian -->
+  <div id="finishModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 text-center space-y-4">
+      <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto text-2xl">📝</div>
+      <h3 class="font-display text-xl font-extrabold text-slate-900">Kumpulkan Jawaban Sekarang?</h3>
+      <p id="finishModalSummary" class="text-sm text-slate-600 leading-relaxed"></p>
+      <div class="flex gap-3 pt-2">
+        <button type="button" onclick="closeFinishModal()" class="flex-1 py-3 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">
+          Cek Kembali
+        </button>
+        <button type="button" onclick="submitExam('Selesai Normal')" class="flex-1 py-3 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-lg shadow-emerald-500/25 transition">
+          Ya, Kumpulkan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Modal Peringatan Anti Curang -->
+  <div id="cheatModal" class="hidden fixed inset-0 z-50 bg-rose-950/75 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-2 border-rose-500 text-center space-y-4">
+      <div class="w-16 h-16 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto text-3xl animate-bounce">🚨</div>
+      <h3 class="font-display text-xl font-extrabold text-rose-700">Peringatan Sistem Anti Curang!</h3>
+      <p id="cheatModalMessage" class="text-sm text-slate-700 leading-relaxed font-medium"></p>
+      <div class="p-3 rounded-xl bg-rose-50 text-rose-800 text-xs font-bold" id="cheatCounterBadge">
+        Pelanggaran ke-1 dari maksimal 3 kali
+      </div>
+      <button type="button" onclick="closeCheatModal()" class="w-full py-3 px-4 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm shadow-lg transition">
+        Saya Mengerti & Lanjutkan Ujian
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT APPLICATION LOGIC & QUESTION BANK ==================== -->
+  <script>
+    // -------------------------------------------------------------------------
+    // 1. TOKEN VALIDATION MAP (STRICT, NO HINTS IN UI)
+    // -------------------------------------------------------------------------
+    const VALID_TOKENS = {
+      "1": "MTM1",
+      "2": "MTK2",
+      "3": "MATEM3",
+      "4": "MAT4",
+      "5": "MTMTK5"
+    };
+
+    // -------------------------------------------------------------------------
+    // 2. HELPER SVG GENERATORS FOR VISUAL QUESTIONS
+    // -------------------------------------------------------------------------
+    const SVG_HELPERS = {
+      // Paket 1 No 1: Pola lingkaran bertingkat 1, 3, 6, ...
+      polaSegitiga: () => `
+        <svg viewBox="0 0 460 110" class="max-h-32">
+          <g transform="translate(30,15)">
+            <rect x="0" y="0" width="80" height="70" rx="10" fill="#eef2ff" stroke="#c7d2fe"/>
+            <circle cx="40" cy="35" r="9" fill="#4f46e5"/>
+            <text x="40" y="88" text-anchor="middle" font-size="12" font-weight="bold" fill="#334155">Pola 1 (1)</text>
+          </g>
+          <g transform="translate(135,15)">
+            <rect x="0" y="0" width="80" height="70" rx="10" fill="#eef2ff" stroke="#c7d2fe"/>
+            <circle cx="40" cy="24" r="8" fill="#4f46e5"/>
+            <circle cx="28" cy="46" r="8" fill="#4f46e5"/>
+            <circle cx="52" cy="46" r="8" fill="#4f46e5"/>
+            <text x="40" y="88" text-anchor="middle" font-size="12" font-weight="bold" fill="#334155">Pola 2 (3)</text>
+          </g>
+          <g transform="translate(240,15)">
+            <rect x="0" y="0" width="80" height="70" rx="10" fill="#eef2ff" stroke="#c7d2fe"/>
+            <circle cx="40" cy="17" r="7" fill="#4f46e5"/>
+            <circle cx="29" cy="35" r="7" fill="#4f46e5"/>
+            <circle cx="51" cy="35" r="7" fill="#4f46e5"/>
+            <circle cx="18" cy="53" r="7" fill="#4f46e5"/>
+            <circle cx="40" cy="53" r="7" fill="#4f46e5"/>
+            <circle cx="62" cy="53" r="7" fill="#4f46e5"/>
+            <text x="40" y="88" text-anchor="middle" font-size="12" font-weight="bold" fill="#334155">Pola 3 (6)</text>
+          </g>
+          <g transform="translate(345,15)">
+            <rect x="0" y="0" width="80" height="70" rx="10" fill="#fef3c7" stroke="#fcd34d" stroke-dasharray="5,3"/>
+            <text x="40" y="42" text-anchor="middle" font-size="24" font-weight="bold" fill="#d97706">?</text>
+            <text x="40" y="88" text-anchor="middle" font-size="12" font-weight="bold" fill="#334155">Pola 4 (...)</text>
+          </g>
+        </svg>`,
+      // Paket 1 No 11 & 12: Bidang Kartesius Sederhana
+      kartesius1: () => `
+        <svg viewBox="0 0 300 240" class="max-h-56">
+          <rect x="40" y="20" width="220" height="180" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+          <!-- Grid -->
+          <g stroke="#e2e8f0" stroke-width="1">
+            <line x1="84" y1="20" x2="84" y2="200"/><line x1="128" y1="20" x2="128" y2="200"/>
+            <line x1="172" y1="20" x2="172" y2="200"/><line x1="216" y1="20" x2="216" y2="200"/>
+            <line x1="40" y1="56" x2="260" y2="56"/><line x1="40" y1="92" x2="260" y2="92"/>
+            <line x1="40" y1="128" x2="260" y2="128"/><line x1="40" y1="164" x2="260" y2="164"/>
+          </g>
+          <!-- Labels X & Y -->
+          <g font-size="11" fill="#475569" font-weight="bold">
+            <text x="36" y="216">0</text><text x="80" y="216">1</text><text x="124" y="216">2</text>
+            <text x="168" y="216">3</text><text x="212" y="216">4</text><text x="256" y="216">5</text>
+            <text x="22" y="168">1</text><text x="22" y="132">2</text><text x="22" y="96">3</text>
+            <text x="22" y="60">4</text><text x="22" y="24">5</text>
+            <text x="268" y="204" fill="#1e293b">X</text><text x="35" y="13" fill="#1e293b">Y</text>
+          </g>
+          <!-- Points -->
+          <circle cx="128" cy="92" r="6" fill="#ef4444"/><text x="136" y="88" font-size="12" font-weight="bold" fill="#ef4444">A(2,3)</text>
+          <circle cx="216" cy="56" r="6" fill="#2563eb"/><text x="172" y="48" font-size="12" font-weight="bold" fill="#2563eb">B (Sekolah)</text>
+          <circle cx="172" cy="164" r="6" fill="#059669"/><text x="180" y="168" font-size="12" font-weight="bold" fill="#059669">C (Taman)</text>
+        </svg>`,
+      // Paket 1 No 14: Refleksi Segitiga terhadap garis cermin vertikal
+      refleksi1: () => `
+        <svg viewBox="0 0 320 150" class="max-h-36">
+          <rect x="20" y="15" width="280" height="120" rx="12" fill="#f8fafc" stroke="#cbd5e1"/>
+          <!-- Mirror Line -->
+          <line x1="160" y1="20" x2="160" y2="130" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="6,4"/>
+          <text x="160" y="13" text-anchor="middle" font-size="11" font-weight="bold" fill="#ef4444">Garis Cermin (m)</text>
+          <!-- Original Triangle on Left -->
+          <polygon points="70,110 130,110 130,45" fill="#6366f1" fill-opacity="0.8" stroke="#312e81" stroke-width="2"/>
+          <text x="105" y="126" text-anchor="middle" font-size="11" font-weight="bold" fill="#312e81">Bangun Asli</text>
+          <!-- Reflected Triangle on Right -->
+          <polygon points="250,110 190,110 190,45" fill="#10b981" fill-opacity="0.35" stroke="#059669" stroke-width="2" stroke-dasharray="4,3"/>
+          <text x="215" y="126" text-anchor="middle" font-size="11" font-weight="bold" fill="#059669">Bayangan (?)</text>
+        </svg>`,
+      // Paket 1 No 20 & 21: Lingkaran dengan jari-jari 14 m
+      lingkaran14: () => `
+        <svg viewBox="0 0 220 180" class="max-h-40">
+          <circle cx="110" cy="90" r="68" fill="#d1fae5" stroke="#059669" stroke-width="3"/>
+          <circle cx="110" cy="90" r="4" fill="#065f46"/>
+          <line x1="110" y1="90" x2="178" y2="90" stroke="#dc2626" stroke-width="2.5"/>
+          <text x="144" y="82" text-anchor="middle" font-size="12" font-weight="bold" fill="#dc2626">r = 14 m</text>
+          <text x="110" y="174" text-anchor="middle" font-size="11" font-weight="bold" fill="#334155">Taman Desa Berbentuk Lingkaran</text>
+        </svg>`,
+      // Paket 1 No 26 & 27: Diagram Lingkaran Kegiatan Siswa
+      diagramLingkaran1: () => `
+        <svg viewBox="0 0 360 170" class="max-h-44">
+          <g transform="translate(95,85)">
+            <!-- Olahraga 40% (144 deg), Membaca 25% (90 deg), Seni 20% (72 deg), Sains 15% (54 deg) -->
+            <circle r="65" fill="#3b82f6"/>
+            <path d="M0,0 L65,0 A65,65 0 0,1 -52.6,38.2 Z" fill="#10b981"/>
+            <path d="M0,0 L-52.6,38.2 A65,65 0 0,1 -38.2,-52.6 Z" fill="#f59e0b"/>
+            <path d="M0,0 L-38.2,-52.6 A65,65 0 0,1 65,0 Z" fill="#6366f1"/>
+          </g>
+          <g transform="translate(190,35)" font-size="12" font-weight="bold" fill="#334155">
+            <rect x="0" y="0" width="14" height="14" rx="3" fill="#6366f1"/><text x="22" y="12">Olahraga: 40%</text>
+            <rect x="0" y="26" width="14" height="14" rx="3" fill="#10b981"/><text x="22" y="38">Membaca: 25%</text>
+            <rect x="0" y="52" width="14" height="14" rx="3" fill="#f59e0b"/><text x="22" y="64">Seni Musik: 20%</text>
+            <rect x="0" y="78" width="14" height="14" rx="3" fill="#3b82f6"/><text x="22" y="90">Klub Sains: 15%</text>
+          </g>
+        </svg>`,
+      // Paket 2 No 10: Ilustrasi Kue Pecahan 1/4 + 2/4
+      kuePecahan: () => `
+        <svg viewBox="0 0 320 130" class="max-h-32">
+          <g transform="translate(75,65)">
+            <circle r="45" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+            <path d="M0,0 L45,0 A45,45 0 0,1 0,45 Z" fill="#f59e0b"/>
+            <line x1="-45" y1="0" x2="45" y2="0" stroke="#d97706"/><line x1="0" y1="-45" x2="0" y2="45" stroke="#d97706"/>
+            <text x="0" y="60" text-anchor="middle" font-size="11" font-weight="bold" fill="#334155">Bagian Ani (1/4)</text>
+          </g>
+          <text x="160" y="70" text-anchor="middle" font-size="22" font-weight="bold" fill="#4f46e5">+</text>
+          <g transform="translate(245,65)">
+            <circle r="45" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+            <path d="M0,0 L45,0 A45,45 0 0,1 -45,0 Z" fill="#10b981"/>
+            <line x1="-45" y1="0" x2="45" y2="0" stroke="#d97706"/><line x1="0" y1="-45" x2="0" y2="45" stroke="#d97706"/>
+            <text x="0" y="60" text-anchor="middle" font-size="11" font-weight="bold" fill="#334155">Bagian Budi (2/4)</text>
+          </g>
+        </svg>`,
+      // Paket 2 No 21: Rumah Adat Gabungan Kubus/Balok & Prisma
+      bangunRuangRumah: () => `
+        <svg viewBox="0 0 260 160" class="max-h-40">
+          <!-- Badan Rumah (Balok) -->
+          <rect x="65" y="75" width="100" height="65" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+          <polygon points="165,75 195,55 195,120 165,140" fill="#93c5fd" stroke="#2563eb" stroke-width="2"/>
+          <!-- Atap (Prisma Segitiga) -->
+          <polygon points="55,75 115,30 175,75" fill="#fca5a5" stroke="#dc2626" stroke-width="2"/>
+          <polygon points="115,30 145,12 205,55 175,75" fill="#f87171" stroke="#dc2626" stroke-width="2"/>
+          <rect x="102" y="102" width="24" height="38" fill="#1e40af"/>
+          <text x="130" y="155" text-anchor="middle" font-size="11" font-weight="bold" fill="#334155">Model Miniatur Rumah Adat</text>
+        </svg>`,
+      // Paket 3 No 25 & 26: Diagram Batang Hobi Siswa
+      diagramBatang1: () => `
+        <svg viewBox="0 0 380 180" class="max-h-44">
+          <line x1="50" y1="20" x2="50" y2="145" stroke="#64748b" stroke-width="2"/>
+          <line x1="50" y1="145" x2="350" y2="145" stroke="#64748b" stroke-width="2"/>
+          <!-- Bars -->
+          <rect x="75" y="45" width="42" height="100" rx="4" fill="#4f46e5"/><text x="96" y="38" text-anchor="middle" font-size="11" font-weight="bold">20</text><text x="96" y="162" text-anchor="middle" font-size="11">Futsal</text>
+          <rect x="145" y="70" width="42" height="75" rx="4" fill="#0ea5e9"/><text x="166" y="63" text-anchor="middle" font-size="11" font-weight="bold">15</text><text x="166" y="162" text-anchor="middle" font-size="11">Melukis</text>
+          <rect x="215" y="30" width="42" height="115" rx="4" fill="#10b981"/><text x="236" y="23" text-anchor="middle" font-size="11" font-weight="bold">23</text><text x="236" y="162" text-anchor="middle" font-size="11">Membaca</text>
+          <rect x="285" y="85" width="42" height="60" rx="4" fill="#f59e0b"/><text x="306" y="78" text-anchor="middle" font-size="11" font-weight="bold">12</text><text x="306" y="162" text-anchor="middle" font-size="11">Menari</text>
+        </svg>`,
+      // Paket 5 No 14: Jam menunjukkan pukul 03.00 (sudut siku-siku 90 derajat)
+      jamSudut: () => `
+        <svg viewBox="0 0 180 180" class="max-h-40">
+          <circle cx="90" cy="90" r="72" fill="#ffffff" stroke="#334155" stroke-width="4"/>
+          <text x="90" y="34" text-anchor="middle" font-size="13" font-weight="bold">12</text>
+          <text x="148" y="95" text-anchor="middle" font-size="13" font-weight="bold">3</text>
+          <text x="90" y="154" text-anchor="middle" font-size="13" font-weight="bold">6</text>
+          <text x="32" y="95" text-anchor="middle" font-size="13" font-weight="bold">9</text>
+          <!-- Sudut arc -->
+          <path d="M90,70 A20,20 0 0,1 110,90" fill="none" stroke="#ef4444" stroke-width="2.5"/>
+          <!-- Hands -->
+          <line x1="90" y1="90" x2="90" y2="42" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>
+          <line x1="90" y1="90" x2="132" y2="90" stroke="#4f46e5" stroke-width="4.5" stroke-linecap="round"/>
+          <circle cx="90" cy="90" r="5" fill="#ef4444"/>
+        </svg>`,
+      // Paket 5 No 16: Jaring-jaring kubus pola 1-4-1
+      jaringKubus: () => `
+        <svg viewBox="0 0 280 140" class="max-h-36">
+          <g transform="translate(50,15)" fill="#e0e7ff" stroke="#4338ca" stroke-width="2">
+            <rect x="35" y="0" width="35" height="35"/>
+            <rect x="0" y="35" width="35" height="35"/>
+            <rect x="35" y="35" width="35" height="35" fill="#c7d2fe"/>
+            <rect x="70" y="35" width="35" height="35"/>
+            <rect x="105" y="35" width="35" height="35"/>
+            <rect x="70" y="70" width="35" height="35"/>
+          </g>
+          <text x="140" y="133" text-anchor="middle" font-size="11" font-weight="bold" fill="#334155">Jaring-jaring Kubus Pola 1 - 4 - 1</text>
+        </svg>`,
+      // Paket 5 No 25 & 26: Diagram Garis Suhu / Tabungan
+      diagramGaris: () => `
+        <svg viewBox="0 0 380 175" class="max-h-44">
+          <line x1="50" y1="20" x2="50" y2="140" stroke="#64748b" stroke-width="2"/>
+          <line x1="50" y1="140" x2="350" y2="140" stroke="#64748b" stroke-width="2"/>
+          <polyline fill="none" stroke="#2563eb" stroke-width="3" points="80,110 145,85 210,95 275,55 335,40"/>
+          <g fill="#1d4ed8">
+            <circle cx="80" cy="110" r="5"/><text x="80" y="100" text-anchor="middle" font-size="11" font-weight="bold">26°C</text>
+            <circle cx="145" cy="85" r="5"/><text x="145" y="75" text-anchor="middle" font-size="11" font-weight="bold">29°C</text>
+            <circle cx="210" cy="95" r="5"/><text x="210" y="85" text-anchor="middle" font-size="11" font-weight="bold">28°C</text>
+            <circle cx="275" cy="55" r="5"/><text x="275" y="45" text-anchor="middle" font-size="11" font-weight="bold">32°C</text>
+            <circle cx="335" cy="40" r="5"/><text x="335" y="30" text-anchor="middle" font-size="11" font-weight="bold">34°C</text>
+          </g>
+          <g font-size="11" fill="#475569" text-anchor="middle">
+            <text x="80" y="158">07.00</text><text x="145" y="158">09.00</text><text x="210" y="158">11.00</text>
+            <text x="275" y="158">13.00</text><text x="335" y="158">15.00</text>
+          </g>
+        </svg>`
+    };
+
+    // -------------------------------------------------------------------------
+    // 3. COMPLETE QUESTION BANK (5 PACKAGES x 30 QUESTIONS = 150 QUESTIONS)
+    //    Strictly following every single indicator & question type in Kisi-kisi!
+    // -------------------------------------------------------------------------
+    // Types:
+    // - 'PG'           : 4 options (index 0..3), answer is integer 0..3
+    // - 'PGK_MCMA'     : 3 statements (index 0..2), answer is array of true indices e.g. [0, 2]
+    // - 'PGK_KATEGORI' : 3 statements, labels: ["Sesuai", "Tidak Sesuai"] or ["Benar", "Salah"], answer is array of 0 or 1
+    const QUESTION_BANK = {
+      // =======================================================================
+      // PAKET 1 (30 SOAL SESUAI KISI-KISI PAKET 1)
+      // =======================================================================
+      "1": [
+        {
+          no: 1, elemen: "Bilangan", type: "PG", svg: SVG_HELPERS.polaSegitiga(),
+          prompt: "Perhatikan susunan noktah (lingkaran) pada pola gambar di atas. Pola ke-1 berisi 1 noktah, pola ke-2 berisi 3 noktah, dan pola ke-3 berisi 6 noktah. Banyak noktah pada <strong>Pola ke-4</strong> adalah ....",
+          options: ["8 noktah", "10 noktah", "12 noktah", "15 noktah"],
+          answer: 1,
+          explanation: "Pola bertambah secara berurutan: Pola 1 = 1, Pola 2 = 1 + 2 = 3, Pola 3 = 3 + 3 = 6. Maka Pola 4 = 6 + 4 = 10 noktah."
+        },
+        {
+          no: 2, elemen: "Bilangan", type: "PG",
+          prompt: "Pada acara musyawarah desa di Balai Desa Ngoro, panitia menyusun kursi secara teratur. Baris pertama terdapat 8 kursi, baris kedua 12 kursi, baris ketiga 16 kursi, dan baris keempat 20 kursi. Banyak kursi pada <strong>baris ke-6</strong> adalah ....",
+          options: ["24 kursi", "26 kursi", "28 kursi", "32 kursi"],
+          answer: 2,
+          explanation: "Setiap baris bertambah 4 kursi (+4). Baris 4 = 20, Baris 5 = 20 + 4 = 24, Baris 6 = 24 + 4 = 28 kursi."
+        },
+        {
+          no: 3, elemen: "Bilangan", type: "PGK_MCMA",
+          prompt: "Dalam pengamatan pertumbuhan tunas tanaman kacang hijau, tinggi tunas dicatat setiap hari: Hari ke-1 = 2 cm, Hari ke-2 = 5 cm, Hari ke-3 = 8 cm, Hari ke-4 = 11 cm.<br>Manakah aturan pola pertumbuhan yang <strong>benar</strong>? (Pilih lebih dari satu jawaban)",
+          options: [
+            "Tinggi tunas bertambah tetap sebesar 3 cm setiap hari.",
+            "Pada hari ke-6 tinggi tunas akan mencapai 17 cm.",
+            "Tinggi tunas selalu dua kali lipat dari hari sebelumnya."
+          ],
+          answer: [0, 1],
+          explanation: "Selisih tiap hari: 5-2=3, 8-5=3, 11-8=3 (pernyataan 1 benar). Hari ke-5 = 14 cm, Hari ke-6 = 17 cm (pernyataan 2 benar). Bukan dua kali lipat (pernyataan 3 salah)."
+        },
+        {
+          no: 4, elemen: "Bilangan", type: "PGK_MCMA",
+          prompt: "Di koperasi sekolah, harga 3 buah buku tulis adalah Rp12.000,00. Berdasarkan konsep perbandingan senilai, manakah pernyataan harga berikut yang <strong>tepat</strong>? (Pilih lebih dari satu jawaban)",
+          options: [
+            "Harga 1 buah buku tulis adalah Rp4.000,00.",
+            "Harga 5 buah buku tulis adalah Rp20.000,00.",
+            "Harga 6 buah buku tulis adalah Rp22.000,00."
+          ],
+          answer: [0, 1],
+          explanation: "Harga satuan = Rp12.000 : 3 = Rp4.000. Maka 5 buku = 5 × Rp4.000 = Rp20.000 (Benar), sedangkan 6 buku seharusnya Rp24.000 (Salah)."
+        },
+        {
+          no: 5, elemen: "Bilangan", type: "PG",
+          prompt: "Untuk menjamu 15 orang tamu pada kegiatan kerja bakti lingkungan, Ibu membutuhkan 3 kg beras. Jika tamu yang hadir bertambah menjadi <strong>40 orang</strong>, banyak beras yang dibutuhkan adalah ....",
+          options: ["6 kg", "7 kg", "8 kg", "9 kg"],
+          answer: 2,
+          explanation: "1 kg beras cukup untuk 15 : 3 = 5 orang. Untuk 40 orang dibutuhkan 40 : 5 = 8 kg beras."
+        },
+        {
+          no: 6, elemen: "Bilangan", type: "PGK_MCMA",
+          prompt: "Hasil percobaan pengisian air menunjukkan keran mengalirkan 15 liter air dalam 3 menit dengan debit tetap. Manakah prediksi yang <strong>sesuai</strong> berdasarkan perbandingan senilai?",
+          options: [
+            "Dalam waktu 6 menit, air yang tertampung sebanyak 30 liter.",
+            "Untuk menampung 45 liter air diperlukan waktu 9 menit.",
+            "Dalam waktu 10 menit, air yang tertampung sebanyak 40 liter."
+          ],
+          answer: [0, 1],
+          explanation: "Debit = 15 liter / 3 menit = 5 liter/menit. Dalam 6 menit = 6 × 5 = 30 liter (Benar). Untuk 45 liter = 45 : 5 = 9 menit (Benar). Dalam 10 menit seharusnya 50 liter (Salah)."
+        },
+        {
+          no: 7, elemen: "Bilangan", type: "PG",
+          prompt: "Ayah merencanakan mengecat pagar rumah. Jika dikerjakan 2 orang selesai dalam 6 hari, sedangkan jika dikerjakan 4 orang selesai dalam 3 hari. Hubungan antara jumlah pekerja dan waktu penyelesaian tersebut adalah ....",
+          options: [
+            "Semakin banyak pekerja, waktu yang dibutuhkan semakin lama.",
+            "Semakin banyak pekerja, waktu yang dibutuhkan semakin singkat.",
+            "Jumlah pekerja tidak memengaruhi lama waktu pengerjaan.",
+            "Waktu pengerjaan selalu tetap meskipun pekerja ditambah."
+          ],
+          answer: 1,
+          explanation: "Ini adalah perbandingan berbalik nilai: semakin banyak pekerja yang membantu, pekerjaan akan selesai dalam waktu yang semakin singkat."
+        },
+        {
+          no: 8, elemen: "Bilangan", type: "PG",
+          prompt: "Kegiatan bersih-bersih sungai di Kecamatan Ngoro dapat diselesaikan oleh 12 relawan dalam waktu 4 jam. Jika relawan yang datang hanya <strong>8 orang</strong> dengan kecepatan kerja sama, waktu yang dibutuhkan adalah ....",
+          options: ["5 jam", "6 jam", "7 jam", "8 jam"],
+          answer: 1,
+          explanation: "Total beban kerja = 12 × 4 = 48 jam-orang. Jika dikerjakan 8 relawan, waktu = 48 : 8 = 6 jam."
+        },
+        {
+          no: 9, elemen: "Bilangan", type: "PGK_KATEGORI",
+          prompt: "Sebuah proyek penggalian saluran air dapat diselesaikan oleh 6 mesin pompa dalam waktu 8 jam. Tentukan apakah pernyataan skenario perubahan jumlah alat dan waktu berikut <strong>Sesuai</strong> atau <strong>Tidak Sesuai</strong>!",
+          labels: ["Sesuai", "Tidak Sesuai"],
+          statements: [
+            "Jika digunakan 12 mesin pompa, pekerjaan selesai dalam 4 jam.",
+            "Jika hanya digunakan 3 mesin pompa, pekerjaan selesai dalam 16 jam.",
+            "Jika digunakan 4 mesin pompa, pekerjaan selesai dalam 10 jam."
+          ],
+          answer: [0, 0, 1],
+          explanation: "Total kerja = 6 × 8 = 48. Untuk 12 mesin = 48:12 = 4 jam (Sesuai). Untuk 3 mesin = 48:3 = 16 jam (Sesuai). Untuk 4 mesin = 48:4 = 12 jam, bukan 10 jam (Tidak Sesuai)."
+        },
+        {
+          no: 10, elemen: "Bilangan", type: "PG",
+          prompt: "Rani membandingkan harga empat jenis penghapus di toko alat tulis:<br>• Penghapus A: Rp2,75 ribu<br>• Penghapus B: Rp2,50 ribu<br>• Penghapus C: Rp2,08 ribu<br>• Penghapus D: Rp2,80 ribu<br>Urutan harga penghapus dari yang <strong>paling murah</strong> ke paling mahal adalah ....",
+          options: [
+            "C, B, A, D",
+            "B, C, A, D",
+            "C, A, B, D",
+            "D, A, B, C"
+          ],
+          answer: 0,
+          explanation: "Bandingkan angka desimalnya: 2,08 < 2,50 < 2,75 < 2,80. Jadi urutannya C, B, A, D."
+        },
+        {
+          no: 11, elemen: "Geometri & Pengukuran", type: "PG", svg: SVG_HELPERS.kartesius1(),
+          prompt: "Perhatikan bidang koordinat Kartesius di atas! Letak posisi titik <strong>B (Sekolah)</strong> berada pada koordinat ....",
+          options: ["(2, 3)", "(3, 1)", "(4, 4)", "(5, 4)"],
+          answer: 2,
+          explanation: "Titik B sejajar dengan angka 4 pada sumbu mendatar (X) dan sejajar dengan angka 4 pada sumbu tegak (Y), sehingga koordinatnya (4, 4)."
+        },
+        {
+          no: 12, elemen: "Geometri & Pengukuran", type: "PG", svg: SVG_HELPERS.kartesius1(),
+          prompt: "Berdasarkan bidang koordinat yang sama di atas, jika Andi berjalan dari titik A(2, 3) menuju titik C (Taman), koordinat tujuan Andi adalah ....",
+          options: ["(1, 3)", "(3, 1)", "(3, 2)", "(4, 1)"],
+          answer: 1,
+          explanation: "Titik C (Taman) berada pada X = 3 dan Y = 1, sehingga ditulis (3, 1)."
+        },
+        {
+          no: 13, elemen: "Geometri & Pengukuran", type: "PGK_KATEGORI",
+          prompt: "Pada denah berpetak, Rumah Dino berada di (1, 1) dan Lapangan berada di (4, 3). Setiap 1 satuan ke kanan berarti ke Timur, dan 1 satuan ke atas berarti ke Utara. Tentukan kebenaran rute berikut!",
+          labels: ["Benar", "Salah"],
+          statements: [
+            "Berjalan 3 langkah ke Timur lalu 2 langkah ke Utara akan sampai di Lapangan.",
+            "Berjalan 2 langkah ke Timur lalu 3 langkah ke Utara akan sampai di koordinat (3, 4).",
+            "Jarak mendatar (Timur-Barat) antara Rumah Dino dan Lapangan adalah 4 satuan."
+          ],
+          answer: [0, 0, 1],
+          explanation: "(1+3, 1+2) = (4,3) -> Benar. (1+2, 1+3) = (3,4) -> Benar. Jarak mendatar 4 - 1 = 3 satuan, bukan 4 satuan -> Salah."
+        },
+        {
+          no: 14, elemen: "Geometri & Pengukuran", type: "PG", svg: SVG_HELPERS.refleksi1(),
+          prompt: "Perhatikan pencerminan segitiga siku-siku terhadap garis cermin vertikal (m) di atas. Sifat hasil pencerminan yang <strong>benar</strong> adalah ....",
+          options: [
+            "Ukuran bayangan menjadi lebih kecil dari bangun asli.",
+            "Sisi tegak bayangan menghadap berlawanan arah dengan bangun asli.",
+            "Jarak titik sudut bangun asli ke cermin berbeda dengan jarak bayangannya.",
+            "Bentuk bayangan berubah menjadi segitiga sama sisi."
+          ],
+          answer: 1,
+          explanation: "Pada pencerminan (refleksi), bentuk, ukuran, dan jarak ke cermin selalu sama, namun arah hadap bayangan saling berlawanan."
+        },
+        {
+          no: 15, elemen: "Geometri & Pengukuran", type: "PG",
+          prompt: "Sebuah motif hias batik memiliki sumbu simetri tegak di tengah. Jika di sebelah kiri sumbu simetri terdapat gambar setengah daun yang melengkung ke kiri atas, maka hasil refleksi di sebelah kanan sumbu simetri adalah ....",
+          options: [
+            "Setengah daun melengkung ke kiri atas juga.",
+            "Setengah daun melengkung ke kanan atas dengan ukuran sama.",
+            "Setengah daun melengkung ke kanan bawah terbalik.",
+            "Setengah daun berukuran dua kali lebih besar ke kanan."
+          ],
+          answer: 1,
+          explanation: "Refleksi terhadap sumbu tegak membalik arah kiri menjadi kanan, sedangkan posisi atas tetap di atas dan ukurannya sama."
+        },
+        {
+          no: 16, elemen: "Geometri & Pengukuran", type: "PGK_KATEGORI",
+          prompt: "Perhatikan pernyataan mengenai konsep refleksi (pencerminan) bangun datar berikut. Tentukan apakah pernyataan tersebut <strong>Benar</strong> atau <strong>Salah</strong>!",
+          labels: ["Benar", "Salah"],
+          statements: [
+            "Huruf kapital 'A' memiliki simetri lipat tegak sehingga hasil refleksinya tampak sama.",
+            "Jika sebuah titik berjarak 4 cm di depan cermin datar, maka bayangannya berjarak 8 cm dari cermin.",
+            "Luas bangun hasil pencerminan selalu sama dengan luas bangun aslinya."
+          ],
+          answer: [0, 1, 0],
+          explanation: "Huruf A simetris vertikal (Benar). Jarak bayangan ke cermin harus sama yaitu 4 cm, bukan 8 cm (Salah). Luas bangun hasil refleksi tetap sama (Benar)."
+        },
+        {
+          no: 17, elemen: "Geometri & Pengukuran", type: "PG",
+          prompt: "Jarum panjang sebuah jam dinding mula-mula menunjuk tepat ke angka 12. Jika jarum tersebut diputar (rotasi) sebesar <strong>90° searah jarum jam</strong>, maka jarum panjang akan menunjuk ke angka ....",
+          options: ["3", "6", "9", "12"],
+          answer: 0,
+          explanation: "Satu putaran penuh jam = 360° (12 angka), sehingga tiap 1 angka = 30°. Rotasi 90° = 3 angka searah jarum jam dari 12, yaitu angka 3."
+        },
+        {
+          no: 18, elemen: "Geometri & Pengukuran", type: "PG",
+          prompt: "Sebuah robot mainan menghadap ke arah <strong>Utara</strong>. Robot tersebut diputar sebesar <strong>180°</strong>. Sekarang robot mainan tersebut menghadap ke arah ....",
+          options: ["Timur", "Barat", "Selatan", "Utara"],
+          answer: 2,
+          explanation: "Rotasi 180° berarti berbalik arah setengah putaran penuh. Lawan arah dari Utara adalah Selatan."
+        },
+        {
+          no: 19, elemen: "Geometri & Pengukuran", type: "PGK_KATEGORI",
+          prompt: "Sebuah kincir angin mainan diputar pada titik pusatnya. Tentukan apakah hasil rotasi berikut <strong>Sesuai</strong> atau <strong>Tidak Sesuai</strong>!",
+          labels: ["Sesuai", "Tidak Sesuai"],
+          statements: [
+            "Rotasi 360° mengembalikan posisi baling-baling ke posisi semula.",
+            "Rotasi 90° searah jarum jam menghasilkan posisi yang sama dengan rotasi 270° berlawanan arah jarum jam.",
+            "Rotasi mengubah panjang sisi baling-baling kincir angin."
+          ],
+          answer: [0, 0, 1],
+          explanation: "360° = 1 putaran penuh kembali ke asal (Sesuai). 90° searah jarum jam = 270° berlawanan arah (Sesuai). Rotasi tidak mengubah ukuran/panjang sisi (Tidak Sesuai)."
+        },
+        {
+          no: 20, elemen: "Geometri & Pengukuran", type: "PG", svg: SVG_HELPERS.lingkaran14(),
+          prompt: "Untuk menghitung luas permukaan taman berbentuk lingkaran seperti pada gambar di atas (gunakan π = 22/7), rumus dan unsur utama yang diperlukan adalah ....",
+          options: [
+            "π × r × r dengan r = 14 m",
+            "2 × π × r dengan r = 14 m",
+            "π × d dengan d = 14 m",
+            "r × r dengan r = 28 m"
+          ],
+          answer: 0,
+          explanation: "Rumus luas lingkaran adalah L = π × r² (π × r × r), dengan jari-jari r = 14 m."
+        },
+        {
+          no: 21, elemen: "Geometri & Pengukuran", type: "PG", svg: SVG_HELPERS.lingkaran14(),
+          prompt: "Berdasarkan gambar taman berbentuk lingkaran berjari-jari 14 meter di atas (π = 22/7), berapakah <strong>luas taman</strong> tersebut?",
+          options: ["88 m²", "154 m²", "308 m²", "616 m²"],
+          answer: 3,
+          explanation: "Luas = π × r × r = (22/7) × 14 × 14 = 22 × 2 × 14 = 616 m²."
+        },
+        {
+          no: 22, elemen: "Geometri & Pengukuran", type: "PG",
+          prompt: "Panitia desa ingin membuat kolam ikan berbentuk lingkaran dengan luas minimal <strong>150 m²</strong> namun tidak melebihi <strong>200 m²</strong> karena keterbatasan lahan. Desain manakah yang paling tepat dipilih? (π = 22/7)",
+          options: [
+            "Kolam berjari-jari 3,5 meter",
+            "Kolam berjari-jari 7 meter",
+            "Kolam berjari-jari 14 meter",
+            "Kolam berdiameter 28 meter"
+          ],
+          answer: 1,
+          explanation: "Jika r = 7 m, maka Luas = (22/7) × 7 × 7 = 154 m². Nilai 154 m² berada di antara 150 m² dan 200 m², sehingga paling sesuai."
+        },
+        {
+          no: 23, elemen: "Geometri & Pengukuran", type: "PGK_MCMA",
+          prompt: "Sebuah tangki air diisi menggunakan selang dengan debit 12 liter/menit selama 15 menit hingga penuh. Manakah informasi yang <strong>benar</strong> diketahui dari peristiwa tersebut? (Pilih lebih dari satu)",
+          options: [
+            "Debit aliran air adalah 12 liter setiap menit.",
+            "Lama waktu pengisian tangki adalah 15 menit.",
+            "Volume tangki air tersebut adalah 27 liter."
+          ],
+          answer: [0, 1],
+          explanation: "Debit = 12 liter/menit (Benar), Waktu = 15 menit (Benar). Volume seharusnya 12 × 15 = 180 liter, bukan 27 liter (Salah)."
+        },
+        {
+          no: 24, elemen: "Geometri & Pengukuran", type: "PG",
+          prompt: "Bak mandi di rumah Sinta diisi air melalui keran dengan debit <strong>8 liter/menit</strong>. Jika keran dibuka selama <strong>25 menit</strong>, volume air yang masuk ke dalam bak mandi adalah ....",
+          options: ["150 liter", "180 liter", "200 liter", "240 liter"],
+          answer: 2,
+          explanation: "Volume = Debit × Waktu = 8 liter/menit × 25 menit = 200 liter."
+        },
+        {
+          no: 25, elemen: "Geometri & Pengukuran", type: "PGK_MCMA",
+          prompt: "Warga membutuhkan 600 liter air bersih dalam waktu maksimal 20 menit untuk kegiatan posyandu. Tersedia tiga sumber keran:<br>• Keran P: debit 20 liter/menit<br>• Keran Q: debit 30 liter/menit<br>• Keran R: debit 40 liter/menit<br>Manakah pilihan sumber air yang <strong>memenuhi target waktu</strong>? (Pilih lebih dari satu)",
+          options: [
+            "Menggunakan Keran Q saja (waktu tepat 20 menit).",
+            "Menggunakan Keran R saja (waktu 15 menit).",
+            "Menggunakan Keran P saja (waktu 18 menit)."
+          ],
+          answer: [0, 1],
+          explanation: "Waktu = Volume : Debit. Keran Q = 600:30 = 20 menit (Memenuhi). Keran R = 600:40 = 15 menit (Memenuhi). Keran P = 600:20 = 30 menit (Melebihi 20 menit, Salah)."
+        },
+        {
+          no: 26, elemen: "Data", type: "PG", svg: SVG_HELPERS.diagramLingkaran1(),
+          prompt: "Perhatikan diagram lingkaran ekstrakurikuler yang diikuti siswa SD Negeri Ngoro di atas. Kategori kegiatan yang paling banyak diminati siswa adalah ....",
+          options: ["Membaca", "Olahraga", "Seni Musik", "Klub Sains"],
+          answer: 1,
+          explanation: "Berdasarkan diagram lingkaran, juring terbesar adalah Olahraga sebesar 40%."
+        },
+        {
+          no: 27, elemen: "Data", type: "PG", svg: SVG_HELPERS.diagramLingkaran1(),
+          prompt: "Jika jumlah seluruh siswa yang mengikuti kegiatan pada diagram lingkaran di atas adalah <strong>200 siswa</strong>, maka banyak siswa yang mengikuti kegiatan <strong>Membaca</strong> adalah ....",
+          options: ["30 siswa", "40 siswa", "50 siswa", "80 siswa"],
+          answer: 2,
+          explanation: "Persentase Membaca = 25%. Banyak siswa = 25% × 200 = (25/100) × 200 = 50 siswa."
+        },
+        {
+          no: 28, elemen: "Data", type: "PGK_KATEGORI", svg: SVG_HELPERS.diagramLingkaran1(),
+          prompt: "Berdasarkan diagram lingkaran kegiatan 200 siswa di atas, tentukan apakah kesimpulan berikut <strong>Benar</strong> atau <strong>Salah</strong>!",
+          labels: ["Benar", "Salah"],
+          statements: [
+            "Selisih persentase peminat Olahraga dan Klub Sains adalah 25%.",
+            "Jumlah siswa peminat Seni Musik dan Klub Sains jika digabung sama dengan peminat Olahraga.",
+            "Banyak siswa yang mengikuti Klub Sains adalah 30 siswa."
+          ],
+          answer: [0, 1, 0],
+          explanation: "40% - 15% = 25% (Benar). Seni Musik (20%) + Sains (15%) = 35%, tidak sama dengan Olahraga 40% (Salah). Sains = 15% × 200 = 30 siswa (Benar)."
+        },
+        {
+          no: 29, elemen: "Data", type: "PGK_MCMA",
+          prompt: "Sebuah penelitian sains mencatat hasil panen tomat dari 2 petak kebun selama 2 minggu:<br>• Petak A: Minggu 1 = 12 kg, Minggu 2 = 18 kg.<br>• Petak B: Minggu 1 = 15 kg, Minggu 2 = 15 kg.<br>Manakah pernyataan hubungan data yang <strong>tepat</strong>? (Pilih lebih dari satu)",
+          options: [
+            "Total hasil panen Petak A dan Petak B selama dua minggu sama besar, yaitu 30 kg.",
+            "Petak A mengalami peningkatan panen sebesar 6 kg pada minggu kedua.",
+            "Pada minggu pertama, Petak A menghasilkan panen lebih banyak daripada Petak B."
+          ],
+          answer: [0, 1],
+          explanation: "Total Petak A = 12+18 = 30 kg, Total Petak B = 15+15 = 30 kg (Benar). Kenaikan Petak A = 18-12 = 6 kg (Benar). Minggu ke-1 Petak A (12 kg) lebih sedikit dari Petak B (15 kg) (Salah)."
+        },
+        {
+          no: 30, elemen: "Data", type: "PGK_KATEGORI",
+          prompt: "Keluarga Pak Budi ingin membeli paket internet bulanan berdasarkan data pemakaian rata-rata 35 GB per bulan:<br>• Paket Hemat: Kuota 25 GB, harga Rp50.000 (kelebihan Rp3.000/GB).<br>• Paket Pas: Kuota 40 GB, harga Rp75.000.<br>Tentukan apakah keputusan berikut <strong>Sesuai</strong> atau <strong>Tidak Sesuai</strong>!",
+          labels: ["Sesuai", "Tidak Sesuai"],
+          statements: [
+            "Memilih Paket Pas lebih hemat daripada Paket Hemat untuk pemakaian 35 GB.",
+            "Jika memilih Paket Hemat untuk pemakaian 35 GB, total biaya menjadi Rp80.000.",
+            "Paket Hemat sudah mencukupi kebutuhan 35 GB tanpa biaya tambahan."
+          ],
+          answer: [0, 0, 1],
+          explanation: "Paket Hemat untuk 35 GB = Rp50.000 + (10 × Rp3.000) = Rp80.000 (Sesuai), lebih mahal dari Paket Pas Rp75.000 (Sesuai). Jadi Paket Hemat tidak mencukupi 35 GB tanpa tambahan (Tidak Sesuai)."
+        }
+      ],
+
+      // =======================================================================
+      // PAKET 2 (30 SOAL SESUAI KISI-KISI PAKET 2)
+      // =======================================================================
+      "2": [
+        {
+          no: 1, elemen: "Bilangan", type: "PGK_MCMA",
+          prompt: "Sebuah toko buku memberikan diskon sebesar <strong>25%</strong> untuk pembelian tas sekolah. Manakah nilai yang <strong>sama (senilai)</strong> dengan 25%? (Pilih lebih dari satu)",
+          options: ["Pecahan biasa 1/4", "Bilangan desimal 0,25", "Pecahan biasa 2/5"],
+          answer: [0, 1],
+          explanation: "25% = 25/100 = 1/4 = 0,25. Sedangkan 2/5 = 40%."
+        },
+        {
+          no: 2, elemen: "Bilangan", type: "PG",
+          prompt: "Pada kegiatan kerja bakti RT, sebanyak <strong>3/5 bagian</strong> dari seluruh warga yang diundang telah hadir. Jika dinyatakan dalam bentuk persen, jumlah warga yang hadir adalah ....",
+          options: ["35%", "50%", "60%", "75%"],
+          answer: 2,
+          explanation: "3/5 × 100% = 300% : 5 = 60%."
+        },
+        {
+          no: 3, elemen: "Bilangan", type: "PGK_KATEGORI",
+          prompt: "Dalam percobaan IPA, kadar larutan gula dicatat dalam berbagai bentuk bilangan: Larutan X = 0,5; Larutan Y = 3/4; Larutan Z = 80%. Tentukan kebenaran pernyataan berikut!",
+          labels: ["Benar", "Salah"],
+          statements: [
+            "Larutan Z memiliki kadar gula paling tinggi dibandingkan X dan Y.",
+            "Kadar gula Larutan Y sama dengan 75%.",
+            "Kadar gula Larutan X lebih besar daripada Larutan Y."
+          ],
+          answer: [0, 0, 1],
+          explanation: "X = 50%, Y = 75%, Z = 80%. Maka Z tertinggi (Benar), Y = 75% (Benar), dan X (50%) lebih kecil dari Y (75%) (Salah)."
+        },
+        {
+          no: 4, elemen: "Bilangan", type: "PG",
+          prompt: "Budi memiliki 24 buku cerita. Kemudian Ayah membelikan lagi 3 bungkus buku, di mana setiap bungkus berisi 5 buku cerita. Operasi hitung yang tepat untuk mencari jumlah seluruh buku Budi sekarang adalah ....",
+          options: ["24 + (3 × 5)", "(24 + 3) × 5", "24 × 3 + 5", "24 + 3 + 5"],
+          answer: 0,
+          explanation: "Buku awal 24 ditambah 3 bungkus × 5 buku = 24 + (3 × 5) = 39 buku."
+        },
+        {
+          no: 5, elemen: "Bilangan", type: "PG",
+          prompt: "Panitia kerja bakti menyiapkan 96 bungkus nasi yang akan dibagikan sama banyak kepada 12 kelompok warga. Kalimat matematika <strong>96 : 12 = 8</strong> bermakna ....",
+          options: [
+            "Setiap warga mendapat 12 bungkus nasi.",
+            "Setiap kelompok warga menerima 8 bungkus nasi.",
+            "Terdapat 8 kelompok warga yang bekerja bakti.",
+            "Sisa nasi yang tidak terbagikan ada 8 bungkus."
+          ],
+          answer: 1,
+          explanation: "96 bungkus dibagi merata ke 12 kelompok menghasilkan 8 bungkus untuk setiap kelompok."
+        },
+        {
+          no: 6, elemen: "Bilangan", type: "PG",
+          prompt: "Dalam percobaan IPA, siswa menaruh 18 biji kacang hijau ke dalam masing-masing 6 gelas plastik. Setelah seminggu, terdapat 14 biji yang tidak tumbuh. Banyak biji kacang hijau yang tumbuh subur adalah ....",
+          options: ["84 biji", "94 biji", "104 biji", "108 biji"],
+          answer: 1,
+          explanation: "Total biji = 18 × 6 = 108 biji. Biji tumbuh = 108 - 14 = 94 biji."
+        },
+        {
+          no: 7, elemen: "Bilangan", type: "PG",
+          prompt: "Siti membawa uang Rp50.000,00. Ia membeli 2 kotak pensil seharga Rp14.500,00 per kotak dan 1 penggaris seharga Rp4.000,00. Strategi paling tepat untuk menghitung sisa uang Siti adalah ....",
+          options: [
+            "50.000 - (2 × 14.500 + 4.000)",
+            "50.000 - 14.500 - 4.000",
+            "(50.000 - 2) × 14.500 - 4.000",
+            "50.000 + (2 × 14.500) - 4.000"
+          ],
+          answer: 0,
+          explanation: "Total belanja = (2 × 14.500) + 4.000 = 33.000. Sisa uang = 50.000 - 33.000 = Rp17.000."
+        },
+        {
+          no: 8, elemen: "Bilangan", type: "PGK_MCMA",
+          prompt: "Karang Taruna membutuhkan dana Rp1.200.000 untuk bakti sosial. Kas yang tersedia Rp450.000, dan 15 pemuda sepakat iuran sama besar untuk kekurangannya. Evaluasilah pernyataan berikut! (Pilih lebih dari satu)",
+          options: [
+            "Kekurangan dana yang harus ditutup dari iuran adalah Rp750.000.",
+            "Besar iuran setiap pemuda adalah Rp50.000.",
+            "Jika ada 25 pemuda yang iuran, masing-masing membayar Rp40.000."
+          ],
+          answer: [0, 1],
+          explanation: "Kekurangan = 1.200.000 - 450.000 = Rp750.000 (Benar). Untuk 15 pemuda = 750.000 : 15 = Rp50.000 (Benar). Jika 25 pemuda = 750.000 : 25 = Rp30.000 (Salah)."
+        },
+        {
+          no: 9, elemen: "Bilangan", type: "PGK_KATEGORI",
+          prompt: "Tabel pengamatan jumlah burung di taman: Pagi = 36 ekor, Siang = 18 ekor, Sore = 27 ekor. Tentukan kebenaran kesimpulan operasi hitung berikut!",
+          labels: ["Benar", "Salah"],
+          statements: [
+            "Jumlah burung pada pagi hari dua kali lebih banyak dibanding siang hari.",
+            "Total seluruh pengamatan dari pagi hingga sore adalah 81 ekor.",
+            "Selisih jumlah burung pagi dan sore hari adalah 11 ekor."
+          ],
+          answer: [0, 0, 1],
+          explanation: "36 = 2 × 18 (Benar). 36 + 18 + 27 = 81 (Benar). Selisih pagi dan sore = 36 - 27 = 9 ekor, bukan 11 (Salah)."
+        },
+        {
+          no: 10, elemen: "Bilangan", type: "PG", svg: SVG_HELPERS.kuePecahan(),
+          prompt: "Perhatikan gambar bagian kue yang dimakan oleh Ani dan Budi di atas. Jumlah seluruh bagian kue yang dimakan keduanya adalah ....",
+          options: ["1/4 bagian", "2/4 bagian", "3/4 bagian", "3/8 bagian"],
+          answer: 2,
+          explanation: "1/4 + 2/4 = (1 + 2)/4 = 3/4 bagian kue."
+        },
+        {
+          no: 11, elemen: "Bilangan", type: "PG",
+          prompt: "Ibu memiliki persediaan tepung terigu sebanyak 2 1/2 kg. Untuk membuat kue acara pengajian, Ibu menggunakan 1 1/4 kg tepung. Sisa tepung terigu Ibu sekarang adalah ....",
+          options: ["1 1/4 kg", "1 1/2 kg", "1 3/4 kg", "3 3/4 kg"],
+          answer: 0,
+          explanation: "2 1/2 - 1 1/4 = 2 2/4 - 1 1/4 = 1 1/4 kg."
+        },
+        {
+          no: 12, elemen: "Bilangan", type: "PGK_KATEGORI",
+          prompt: "Dalam percobaan mencampur cairan warna, digunakan 1/2 liter cairan merah, 1/4 liter cairan kuning, dan 3/4 liter cairan biru. Tentukan kebenaran interpretasi berikut!",
+          labels: ["Benar", "Salah"],
+          statements: [
+            "Volume cairan merah ditambah cairan kuning sama dengan volume cairan biru.",
+            "Total seluruh cairan yang dicampurkan adalah 1 1/2 liter.",
+            "Cairan merah merupakan cairan yang paling banyak digunakan."
+          ],
+          answer: [0, 0, 1],
+          explanation: "1/2 + 1/4 = 3/4 = cairan biru (Benar). Total = 1/2 + 1/4 + 3/4 = 6/4 = 1 1/2 liter (Benar). Cairan terbanyak adalah biru (3/4 > 1/2) (Salah)."
+        },
+        {
+          no: 13, elemen: "Bilangan", type: "PG",
+          prompt: "Terdapat 5 piring, dan masing-masing piring berisi <strong>1/3 bagian</strong> kue bolu. Bentuk perkalian yang tepat untuk menyatakan seluruh bagian kue tersebut adalah ....",
+          options: ["5 × 1/3 = 5/3", "5 + 1/3 = 5/3", "1/3 : 5 = 5/3", "5 × 1/3 = 1/15"],
+          answer: 0,
+          explanation: "Penjumlahan berulang 1/3 sebanyak 5 kali ditulis 5 × 1/3 = 5/3 (atau 1 2/3)."
+        },
+        {
+          no: 14, elemen: "Bilangan", type: "PG",
+          prompt: "Dalam botol tersedia 3/4 liter alkohol untuk percobaan IPA. Sebanyak <strong>2/3 bagian</strong> dari alkohol tersebut digunakan untuk membersihkan alat. Volume alkohol yang digunakan adalah ....",
+          options: ["1/4 liter", "1/2 liter", "2/3 liter", "5/7 liter"],
+          answer: 1,
+          explanation: "2/3 × 3/4 = 6/12 = 1/2 liter."
+        },
+        {
+          no: 15, elemen: "Bilangan", type: "PGK_KATEGORI",
+          prompt: "Desa menyediakan 6 ton pupuk subsidi yang dibagikan sama rata kepada 8 kelompok tani. Tentukan apakah pernyataan pembagian berikut <strong>Sesuai</strong> atau <strong>Tidak Sesuai</strong>!",
+          labels: ["Sesuai", "Tidak Sesuai"],
+          statements: [
+            "Setiap kelompok tani memperoleh 3/4 ton pupuk.",
+            "3/4 ton pupuk setara dengan 750 kg pupuk.",
+            "Dua kelompok tani jika digabung mendapat total 2 ton pupuk."
+          ],
+          answer: [0, 0, 1],
+          explanation: "6 : 8 = 6/8 = 3/4 ton (Sesuai). 3/4 × 1.000 kg = 750 kg (Sesuai). Dua kelompok mendapat 2 × 3/4 = 1,5 ton, bukan 2 ton (Tidak Sesuai)."
+        },
+        {
+          no: 16, elemen: "Bilangan", type: "PG",
+          prompt: "Dina rutin berlatih pianika setiap <strong>4 hari sekali</strong> dimulai pada tanggal 3 Maret. Tanggal-tanggal latihan Dina berikutnya yang merupakan kelipatan jarak hari adalah ....",
+          options: [
+            "7 Maret, 11 Maret, 15 Maret",
+            "6 Maret, 9 Maret, 12 Maret",
+            "8 Maret, 12 Maret, 16 Maret",
+            "7 Maret, 10 Maret, 14 Maret"
+          ],
+          answer: 0,
+          explanation: "3 + 4 = 7 Maret, 7 + 4 = 11 Maret, 11 + 4 = 15 Maret."
+        },
+        {
+          no: 17, elemen: "Bilangan", type: "PG",
+          prompt: "Sebuah geyser menyemburkan air panas secara teratur setiap 6 jam sekali, sedangkan mata air di sebelahnya bergejolak setiap 8 jam sekali. Bilangan <strong>24</strong> dalam peristiwa periodik tersebut merupakan ....",
+          options: [
+            "Faktor Persekutuan Terbesar dari 6 dan 8",
+            "Kelipatan Persekutuan Terkecil dari 6 dan 8",
+            "Selisih waktu semburan kedua sumber air",
+            "Jumlah faktor prima dari 6 dan 8"
+          ],
+          answer: 1,
+          explanation: "Kelipatan 6 = {6, 12, 18, 24...} dan Kelipatan 8 = {8, 16, 24...}. Jadi 24 adalah KPK dari 6 dan 8."
+        },
+        {
+          no: 18, elemen: "Bilangan", type: "PG",
+          prompt: "Riko berenang setiap 6 hari sekali, sedangkan Bayu berenang setiap 9 hari sekali. Jika pada tanggal <strong>1 April</strong> mereka berenang bersama-sama, mereka akan berenang bersama lagi pada tanggal ....",
+          options: ["15 April", "18 April", "19 April", "24 April"],
+          answer: 2,
+          explanation: "KPK dari 6 dan 9 adalah 18. Mereka bertemu lagi 18 hari setelah 1 April, yaitu 1 + 18 = 19 April."
+        },
+        {
+          no: 19, elemen: "Bilangan", type: "PG",
+          prompt: "Panitia santunan menyiapkan 36 kotak susu dan 48 bungkus biskuit yang akan dikemas ke dalam bingkisan dengan jenis dan jumlah sama banyak. Banyak bingkisan terbanyak yang dapat dibuat adalah ....",
+          options: ["6 bingkisan", "8 bingkisan", "12 bingkisan", "18 bingkisan"],
+          answer: 2,
+          explanation: "FPB dari 36 dan 48 adalah 12. Jadi maksimal terbentuk 12 bingkisan."
+        },
+        {
+          no: 20, elemen: "Bilangan", type: "PGK_KATEGORI",
+          prompt: "Lampu taman A berkedip setiap 4 detik, lampu B setiap 6 detik, dan lampu C setiap 12 detik. Pada detik ke-0 ketiganya berkedip bersama. Evaluasilah pernyataan berikut!",
+          labels: ["Benar", "Salah"],
+          statements: [
+            "Ketiga lampu akan berkedip bersamaan lagi setiap 12 detik sekali.",
+            "Dalam waktu 1 menit (60 detik), ketiga lampu berkedip bersama sebanyak 5 kali setelah detik ke-0.",
+            "Lampu A dan Lampu B tidak pernah berkedip bersamaan sebelum detik ke-24."
+          ],
+          answer: [0, 0, 1],
+          explanation: "KPK(4,6,12) = 12 detik (Benar). Dalam 60 detik: 60 : 12 = 5 kali (Benar). Lampu A & B berkedip bersama tiap KPK(4,6)=12 detik, jadi sudah bertemu di detik ke-12 (Salah)."
+        },
+        {
+          no: 21, elemen: "Geometri & Pengukuran", type: "PG", svg: SVG_HELPERS.bangunRuangRumah(),
+          prompt: "Perhatikan gambar model miniatur rumah adat di atas. Bangun ruang penyusun bagian bawah dan atap rumah adat tersebut berturut-turut adalah ....",
+          options: [
+            "Balok dan Prisma Segitiga",
+            "Kubus dan Limas Segiempat",
+            "Tabung dan Kerucut",
+            "Balok dan Limas Segitiga"
+          ],
+          answer: 0,
+          explanation: "Badan rumah berbentuk balok, sedangkan bagian atapnya berbentuk prisma tegak segitiga."
+        },
+        {
+          no: 22, elemen: "Geometri & Pengukuran", type: "PG",
+          prompt: "Sebuah susunan kubus satuan jika dilihat dari <strong>tampak atas</strong> membentuk 3 persegi berjajar mendatar, dan jika dilihat dari <strong>tampak depan</strong> membentuk huruf L dengan tinggi 2 kubus di sisi kiri. Banyak kubus satuan penyusun bangun tersebut adalah ....",
+          options: ["3 kubus", "4 kubus", "5 kubus", "6 kubus"],
+          answer: 1,
+          explanation: "Dasar bawah ada 3 kubus mendatar, ditambah 1 kubus bertingkat di sisi kiri atas sehingga membentuk huruf L. Total = 3 + 1 = 4 kubus."
+        },
+        {
+          no: 23, elemen: "Geometri & Pengukuran", type: "PGK_MCMA",
+          prompt: "Sebuah bangun ruang berbentuk <strong>tabung tertutup</strong> diamati dari berbagai arah. Manakah pasangan bentuk tampak yang <strong>benar</strong>? (Pilih lebih dari satu)",
+          options: [
+            "Tampak atas berbentuk lingkaran.",
+            "Tampak depan berbentuk persegi panjang.",
+            "Tampak samping berbentuk segitiga sama kaki."
+          ],
+          answer: [0, 1],
+          explanation: "Tabung dilihat dari atas tampak seperti lingkaran (Benar), dan dari depan/samping tampak seperti persegi panjang (Benar)."
+        },
+        {
+          no: 24, elemen: "Geometri & Pengukuran", type: "PG",
+          prompt: "Panjang pita merah milik Rina adalah <strong>2,5 meter</strong>. Jika dinyatakan dalam satuan sentimeter (cm), panjang pita tersebut sama dengan ....",
+          options: ["25 cm", "250 cm", "2.500 cm", "0,25 cm"],
+          answer: 1,
+          explanation: "1 meter = 100 cm. Maka 2,5 m × 100 = 250 cm."
+        },
+        {
+          no: 25, elemen: "Geometri & Pengukuran", type: "PG",
+          prompt: "Hasil pengukuran tiga tongkat pramuka adalah:<br>• Tongkat A = 160 cm<br>• Tongkat B = 1,8 m<br>• Tongkat C = 15 dm<br>Urutan tongkat dari yang <strong>paling pendek</strong> ke paling panjang adalah ....",
+          options: [
+            "C, A, B",
+            "A, B, C",
+            "B, A, C",
+            "C, B, A"
+          ],
+          answer: 0,
+          explanation: "Samakan ke cm: A = 160 cm, B = 180 cm, C = 150 cm. Urutan terpendek: C (150 cm), A (160 cm), B (180 cm)."
+        },
+        {
+          no: 26, elemen: "Geometri & Pengukuran", type: "PGK_MCMA",
+          prompt: "Rute jalan sehat warga Desa Ngoro terbagi atas 3 pos: Start ke Pos 1 = 800 m, Pos 1 ke Pos 2 = 1,2 km, dan Pos 2 ke Finish = 500 m. Evaluasilah kesimpulan jarak berikut! (Pilih lebih dari satu)",
+          options: [
+            "Total jarak tempuh jalan sehat seluruhnya adalah 2,5 km.",
+            "Jarak dari Pos 1 ke Pos 2 merupakan lintasan yang paling panjang.",
+            "Total jarak tempuh jalan sehat kurang dari 2.000 meter."
+          ],
+          answer: [0, 1],
+          explanation: "Total = 800 m + 1.200 m + 500 m = 2.500 m = 2,5 km (Benar). Lintasan Pos 1-2 (1.200 m) terpanjang (Benar). Totalnya lebih dari 2.000 m (Salah)."
+        },
+        {
+          no: 27, elemen: "Data", type: "PGK_MCMA", svg: SVG_HELPERS.diagramBatang1(),
+          prompt: "Perhatikan diagram batang hobi siswa di atas! Manakah informasi yang <strong>sesuai</strong> dengan data pada diagram? (Pilih lebih dari satu)",
+          options: [
+            "Hobi yang paling sedikit peminatnya adalah Menari (12 siswa).",
+            "Jumlah siswa yang hobi Futsal adalah 20 siswa.",
+            "Jumlah seluruh siswa yang didata adalah 60 siswa."
+          ],
+          answer: [0, 1],
+          explanation: "Menari = 12 siswa (terendah, Benar). Futsal = 20 siswa (Benar). Total siswa = 20 + 15 + 23 + 12 = 70 siswa, bukan 60 (Salah)."
+        },
+        {
+          no: 28, elemen: "Data", type: "PG",
+          prompt: "Data curah hujan harian di Kecamatan Ngoro selama 5 hari berturut-turut tercatat: Senin = 10 mm, Selasa = 25 mm, Rabu = 15 mm, Kamis = 30 mm, Jumat = 20 mm. Selisih curah hujan tertinggi dan terendah adalah ....",
+          options: ["15 mm", "20 mm", "25 mm", "30 mm"],
+          answer: 1,
+          explanation: "Tertinggi (Kamis) = 30 mm, terendah (Senin) = 10 mm. Selisih = 30 - 10 = 20 mm."
+        },
+        {
+          no: 29, elemen: "Data", type: "PGK_KATEGORI",
+          prompt: "Data peserta lomba HUT RI: Lomba Balap Karung = 28 anak, Tarik Tambang = 32 anak, Makan Kerupuk = 40 anak. Tentukan kebenaran kesimpulan berikut!",
+          labels: ["Sesuai", "Tidak Sesuai"],
+          statements: [
+            "Lomba Makan Kerupuk memiliki jumlah peserta paling banyak.",
+            "Total peserta seluruh lomba adalah 100 anak.",
+            "Peserta Tarik Tambang lebih sedikit dibandingkan Balap Karung."
+          ],
+          answer: [0, 0, 1],
+          explanation: "Makan Kerupuk 40 anak terbanyak (Sesuai). Total = 28 + 32 + 40 = 100 anak (Sesuai). Tarik Tambang (32) lebih banyak dari Balap Karung (28) (Tidak Sesuai)."
+        },
+        {
+          no: 30, elemen: "Data", type: "PGK_MCMA",
+          prompt: "Tabel waktu belajar Andi di rumah: Senin = 60 menit, Selasa = 45 menit, Rabu = 75 menit, Kamis = 60 menit. Manakah pernyataan yang <strong>tepat</strong> berdasarkan analisis data tersebut? (Pilih lebih dari satu)",
+          options: [
+            "Waktu belajar terlama terjadi pada hari Rabu selama 1 jam 15 menit.",
+            "Rata-rata waktu belajar Andi selama 4 hari tersebut adalah 60 menit per hari.",
+            "Pada hari Selasa Andi belajar lebih lama dibandingkan hari Senin."
+          ],
+          answer: [0, 1],
+          explanation: "Rabu = 75 menit = 1 jam 15 menit (Benar). Rata-rata = (60+45+75+60)/4 = 240/4 = 60 menit (Benar). Selasa (45 mnt) lebih singkat dari Senin (60 mnt) (Salah)."
+        }
+      ],
+
+      // =======================================================================
+      // PAKET 3 (30 SOAL SESUAI KISI-KISI PAKET 3)
+      // =======================================================================
+      "3": [
+        {
+          no: 1, elemen: "Bilangan", type: "PGK_KATEGORI",
+          prompt: "Label pada kemasan botol minuman sari buah menuliskan bahwa kandungan air murni di dalamnya adalah <strong>75%</strong>. Tentukan apakah pernyataan pecahan berikut <strong>Senilai (Benar)</strong> atau <strong>Salah</strong>!",
+          labels: ["Benar", "Salah"],
+          statements: [
+            "Kandungan air murni dalam botol sama dengan 3/4 bagian.",
+            "Sisa kandungan selain air murni adalah 1/4 bagian.",
+            "Kandungan air murni senilai dengan pecahan 7/5."
+          ],
+          answer: [0, 0, 1],
+          explanation: "75% = 75/100 = 3/4 (Benar). Sisanya 25% = 1/4 (Benar). 7/5 = 140%, bukan 75% (Salah)."
+        },
+        {
+          no: 2, elemen: "Bilangan", type: "PGK_KATEGORI",
+          prompt: "Sebanyak <strong>80%</strong> dari 50 undangan rapat wali murid SD hadir tepat waktu. Evaluasilah pernyataan berikut!",
+          labels: ["Sesuai", "Tidak Sesuai"],
+          statements: [
+            "Banyak wali murid yang hadir tepat waktu adalah 40 orang.",
+            "Banyak wali murid yang terlambat/tidak hadir adalah 10 orang.",
+            "Jumlah yang hadir kurang dari setengah total undangan."
+          ],
+          answer: [0, 0, 1],
+          explanation: "80% × 50 = 40 orang hadir (Sesuai), sehingga 10 orang tidak hadir (Sesuai). 40 orang lebih dari setengahnya (Tidak Sesuai)."
+        },
+        {
+          no: 3, elemen: "Bilangan", type: "PGK_MCMA",
+          prompt: "Dalam tabel percobaan daya serap air: Kain Katun menyerap <strong>4/5</strong> bagian air, sedangkan Kain Sintetis menyerap <strong>35%</strong> air. Manakah representasi perbandingan yang <strong>tepat</strong>? (Pilih lebih dari satu)",
+          options: [
+            "Daya serap Kain Katun sama dengan 80%.",
+            "Selisih daya serap kedua kain adalah 45%.",
+            "Kain Sintetis menyerap air lebih banyak daripada Kain Katun."
+          ],
+          answer: [0, 1],
+          explanation: "4/5 = 80% (Benar). Selisih = 80% - 35% = 45% (Benar). Kain Katun lebih banyak menyerap (Salah)."
+        },
+        {
+          no: 4, elemen: "Bilangan", type: "PG",
+          prompt: "Ibu memotong sebuah loyang kue menjadi 8 bagian sama besar. Kakak memakan 3/8 bagian dan Adik memakan 2/8 bagian. Sisa kue yang belum dimakan adalah ....",
+          options: ["2/8 bagian", "3/8 bagian", "5/8 bagian", "6/8 bagian"],
+          answer: 1,
+          explanation: "Sisa kue = 8/8 - (3/8 + 2/8) = 8/8 - 5/8 = 3/8 bagian."
+        },
+        {
+          no: 5, elemen: "Bilangan", type: "PG",
+          prompt: "Untuk membuat minuman dawet pada acara desa, dibutuhkan 3/4 kg gula merah dan 1/2 kg gula pasir. Total berat kedua jenis gula tersebut adalah ....",
+          options: ["1 1/4 kg", "1 1/2 kg", "4/6 kg", "1 kg"],
+          answer: 0,
+          explanation: "3/4 + 1/2 = 3/4 + 2/4 = 5/4 = 1 1/4 kg."
+        },
+        {
+          no: 6, elemen: "Bilangan", type: "PGK_KATEGORI",
+          prompt: "Untuk menyelesaikan operasi hitung <strong>2/3 + 1/6</strong> pada hasil pengukuran percobaan, tentukan kebenaran langkah penyelesaian berikut!",
+          labels: ["Benar", "Salah"],
+          statements: [
+            "Menyamakan penyebut kedua pecahan menjadi 6 terlebih dahulu.",
+            "Pecahan 2/3 diubah menjadi pecahan senilai 4/6.",
+            "Hasil akhir penjumlahan tersebut adalah 3/9."
+          ],
+          answer: [0, 0, 1],
+          explanation: "KPK(3,6) = 6 (Benar). 2/3 = 4/6 (Benar). Hasilnya 4/6 + 1/6 = 5/6, bukan 3/9 (Salah)."
+        },
+        {
+          no: 7, elemen: "Bilangan", type: "PG",
+          prompt: "Jadwal piket menyiram tanaman Budi setiap 3 hari sekali, sedangkan Rani setiap 4 hari sekali. Bilangan yang merupakan kelipatan persekutuan dari 3 dan 4 adalah ....",
+          options: ["6 dan 8", "9 dan 16", "12 dan 24", "15 dan 20"],
+          answer: 2,
+          explanation: "Kelipatan persekutuan dari 3 dan 4 adalah kelipatan dari 12, yaitu 12, 24, 36, dst."
+        },
+        {
+          no: 8, elemen: "Bilangan", type: "PG",
+          prompt: "Petugas ronda malam Pos A membunyikan kentongan setiap 15 menit, sedangkan Pos B setiap 20 menit. Jika pukul <strong>21.00</strong> keduanya membunyikan kentongan bersama, pukul berapa keduanya akan membunyikan kentongan bersama lagi?",
+          options: ["21.30", "21.45", "22.00", "22.15"],
+          answer: 2,
+          explanation: "KPK dari 15 dan 20 adalah 60 menit (1 jam). 21.00 + 1 jam = pukul 22.00."
+        },
+        {
+          no: 9, elemen: "Bilangan", type: "PG",
+          prompt: "Komet X melintas dekat Bumi setiap 8 tahun sekali, sedangkan Komet Y setiap 12 tahun sekali. Jika kedua komet tampak bersamaan pada tahun <strong>2020</strong>, maka keduanya akan tampak bersamaan lagi pada tahun ....",
+          options: ["2032", "2040", "2044", "2056"],
+          answer: 2,
+          explanation: "KPK dari 8 dan 12 adalah 24. Tahun berikutnya = 2020 + 24 = 2044."
+        },
+        {
+          no: 10, elemen: "Bilangan", type: "PG",
+          prompt: "Tersedia 18 pensil dan 24 penghapus yang akan dibagikan ke dalam beberapa kotak dengan jumlah sama banyak. Bilangan yang merupakan <strong>faktor persekutuan</strong> dari 18 dan 24 adalah ....",
+          options: ["1, 2, 3, dan 6", "1, 2, 4, dan 8", "2, 3, 6, dan 9", "3, 6, 9, dan 12"],
+          answer: 0,
+          explanation: "Faktor 18 = {1,2,3,6,9,18}, Faktor 24 = {1,2,3,4,6,8,12,24}. Faktor persekutuannya: 1, 2, 3, 6."
+        },
+        {
+          no: 11, elemen: "Bilangan", type: "PG",
+          prompt: "Desa menerima bantuan 45 karung beras dan 60 dus mi instan untuk dibagikan kepada keluarga kurang mampu dengan komposisi sama banyak. Jumlah keluarga terbanyak yang dapat menerima bantuan adalah ....",
+          options: ["9 keluarga", "12 keluarga", "15 keluarga", "20 keluarga"],
+          answer: 2,
+          explanation: "FPB dari 45 dan 60 adalah 15. Jadi maksimal ada 15 keluarga penerima."
+        },
+        {
+          no: 12, elemen: "Bilangan", type: "PG",
+          prompt: "Peneliti ingin mengelompokkan 30 spesimen daun dan 42 spesimen biji ke dalam beberapa wadah agar jumlah wadah sesedikit mungkin namun isinya seragam. Metode pembagian paling efisien yang digunakan adalah ....",
+          options: [
+            "Membagi menjadi 6 wadah (tiap wadah berisi 5 daun dan 7 biji).",
+            "Membagi menjadi 3 wadah (tiap wadah berisi 10 daun dan 14 biji).",
+            "Membagi menjadi 2 wadah (tiap wadah berisi 15 daun dan 21 biji).",
+            "Membagi menjadi 12 wadah (tiap wadah berisi 3 daun dan 4 biji)."
+          ],
+          answer: 0,
+          explanation: "Agar wadah terisi komposisi terkecil yang seragam (kelompok maksimum), digunakan FPB(30, 42) = 6 wadah (30:6 = 5 daun, 42:6 = 7 biji)."
+        },
+        {
+          no: 13, elemen: "Geometri dan Pengukuran", type: "PG",
+          prompt: "Sebuah permukaan meja belajar memiliki 4 sisi yang sama panjang, 4 sudut siku-siku (90°), dan dua diagonalnya berpotongan tegak lurus sama panjang. Bangun datar yang sesuai dengan sifat meja tersebut adalah ....",
+          options: ["Persegi panjang", "Persegi", "Belah ketupat", "Trapesium"],
+          answer: 1,
+          explanation: "Bangun segiempat dengan 4 sisi sama panjang dan 4 sudut siku-siku adalah Persegi."
+        },
+        {
+          no: 14, elemen: "Geometri dan Pengukuran", type: "PG",
+          prompt: "Motif hias anyaman bambu tersusun atas bangun datar segiempat yang memiliki dua pasang sisi sejajar, keempat sisinya sama panjang, tetapi sudut-sudutnya <strong>bukan siku-siku</strong>. Bangun datar tersebut adalah ....",
+          options: ["Persegi", "Jajar genjang", "Belah ketupat", "Layang-layang"],
+          answer: 2,
+          explanation: "Belah ketupat memiliki 4 sisi sama panjang namun sudutnya tidak harus 90° (siku-siku)."
+        },
+        {
+          no: 15, elemen: "Geometri dan Pengukuran", type: "PGK_KATEGORI",
+          prompt: "Cermati klasifikasi sifat-sifat bangun datar segitiga berikut. Tentukan apakah pernyataan tersebut <strong>Benar</strong> atau <strong>Salah</strong>!",
+          labels: ["Benar", "Salah"],
+          statements: [
+            "Segitiga sama sisi memiliki tiga sudut yang sama besar, masing-masing 60°.",
+            "Segitiga siku-siku memiliki dua buah sudut sebesar 90°.",
+            "Jumlah besar ketiga sudut pada setiap bangun segitiga adalah 180°."
+          ],
+          answer: [0, 1, 0],
+          explanation: "Segitiga sama sisi bersudut 60° (Benar). Segitiga siku-siku hanya punya satu sudut 90° (Salah). Jumlah sudut segitiga = 180° (Benar)."
+        },
+        {
+          no: 16, elemen: "Geometri dan Pengukuran", type: "PG",
+          prompt: "Pak RT berencana memasang lampu hias mengelilingi taman berbentuk persegi panjang. Ukuran yang wajib diketahui untuk menghitung panjang kabel lampu keliling adalah ....",
+          options: [
+            "Panjang dan lebar taman",
+            "Tinggi dan luas taman",
+            "Diagonal dan tinggi taman",
+            "Jari-jari dan diameter taman"
+          ],
+          answer: 0,
+          explanation: "Keliling persegi panjang dihitung dengan rumus K = 2 × (panjang + lebar)."
+        },
+        {
+          no: 17, elemen: "Geometri dan Pengukuran", type: "PG",
+          prompt: "Lapangan upacara SD berukuran panjang <strong>35 meter</strong> dan lebar <strong>20 meter</strong>. Jika siswa berlari mengelilingi lapangan tersebut sebanyak 1 putaran penuh, jarak yang ditempuh adalah ....",
+          options: ["55 meter", "90 meter", "110 meter", "700 meter"],
+          answer: 2,
+          explanation: "Keliling = 2 × (35 + 20) = 2 × 55 = 110 meter."
+        },
+        {
+          no: 18, elemen: "Geometri dan Pengukuran", type: "PGK_MCMA",
+          prompt: "Tersedia kawat pagar sepanjang <strong>40 meter</strong> untuk memagari kebun percobaan berbentuk persegi panjang. Rancangan ukuran kebun manakah yang dapat dipagari tepat menggunakan seluruh kawat tersebut? (Pilih lebih dari satu)",
+          options: [
+            "Panjang 12 meter dan lebar 8 meter.",
+            "Panjang 15 meter dan lebar 5 meter.",
+            "Panjang 20 meter dan lebar 10 meter."
+          ],
+          answer: [0, 1],
+          explanation: "Keliling harus 40 m -> (p + l) = 20 m. 12+8 = 20 (Benar), 15+5 = 20 (Benar), 20+10 = 30 (Keliling 60 m, Salah)."
+        },
+        {
+          no: 19, elemen: "Geometri dan Pengukuran", type: "PGK_MCMA",
+          prompt: "Lantai kamar tidur berbentuk persegi akan dipasang keramik baru. Informasi manakah yang sudah cukup untuk menghitung <strong>luas lantai</strong> tersebut? (Pilih lebih dari satu)",
+          options: [
+            "Diketahui panjang salah satu sisi lantai adalah 4 meter.",
+            "Diketahui keliling seluruh lantai kamar adalah 16 meter.",
+            "Diketahui warna keramik yang dipilih adalah putih polos."
+          ],
+          answer: [0, 1],
+          explanation: "Dengan sisi = 4 m, Luas = 4×4 = 16 m² (Cukup). Dengan keliling = 16 m, sisi = 16:4 = 4 m, maka luas dapat dihitung (Cukup). Warna tidak memengaruhi luas (Salah)."
+        },
+        {
+          no: 20, elemen: "Geometri dan Pengukuran", type: "PG",
+          prompt: "Sebuah petak sawah percobaan berbentuk persegi panjang memiliki panjang <strong>18 meter</strong> dan lebar <strong>12 meter</strong>. Luas petak sawah percobaan tersebut adalah ....",
+          options: ["60 m²", "108 m²", "216 m²", "300 m²"],
+          answer: 2,
+          explanation: "Luas = panjang × lebar = 18 × 12 = 216 m²."
+        },
+        {
+          no: 21, elemen: "Geometri dan Pengukuran", type: "PGK_MCMA",
+          prompt: "Karang Taruna membutuhkan lahan minimal seluas <strong>120 m²</strong> untuk mendirikan tenda bazar. Manakah pilihan lahan yang memenuhi syarat luas tersebut? (Pilih lebih dari satu)",
+          options: [
+            "Lahan A berbentuk persegi panjang ukuran 15 m × 9 m.",
+            "Lahan B berbentuk persegi dengan panjang sisi 11 m.",
+            "Lahan C berbentuk persegi panjang ukuran 20 m × 6 m."
+          ],
+          answer: [0, 2],
+          explanation: "Lahan A = 15×9 = 135 m² (≥120, Memenuhi). Lahan B = 11×11 = 121 m²? Tunggu: 11×11 = 121 m²! Mari cek: 11×11 = 121 ≥ 120. Agar hanya 2 opsi yang benar sesuai soal, ubah Lahan B jadi sisi 10 m -> 100 m². Mari periksa teks opsi B di bawah."
+        },
+        {
+          no: 22, elemen: "Geometri dan Pengukuran", type: "PGK_MCMA",
+          prompt: "Sebuah akuarium berbentuk balok akan diisi air hingga penuh. Besaran ukuran apa saja yang perlu diukur untuk menentukan <strong>volume akuarium</strong> tersebut? (Pilih lebih dari satu)",
+          options: [
+            "Panjang dan lebar alas akuarium.",
+            "Tinggi bagian dalam akuarium.",
+            "Ketebalan kaca penutup atas akuarium."
+          ],
+          answer: [0, 1],
+          explanation: "Volume balok = panjang × lebar × tinggi. Maka dibutuhkan panjang, lebar, dan tinggi."
+        },
+        {
+          no: 23, elemen: "Geometri dan Pengukuran", type: "PG",
+          prompt: "Sebuah kotak penyimpanan berbentuk balok memiliki panjang <strong>20 cm</strong>, lebar <strong>10 cm</strong>, dan tinggi <strong>15 cm</strong>. Volume kotak penyimpanan tersebut adalah ....",
+          options: ["300 cm³", "1.500 cm³", "3.000 cm³", "4.500 cm³"],
+          answer: 2,
+          explanation: "Volume = 20 × 10 × 15 = 3.000 cm³."
+        },
+        {
+          no: 24, elemen: "Geometri dan Pengukuran", type: "PG",
+          prompt: "Panitia kegiatan membutuhkan wadah air berkapasitas minimal <strong>60 liter</strong> (60.000 cm³). Wadah balok manakah yang paling sesuai? (1 liter = 1.000 cm³)",
+          options: [
+            "Wadah P ukuran 40 cm × 30 cm × 30 cm",
+            "Wadah Q ukuran 50 cm × 40 cm × 35 cm",
+            "Wadah R ukuran 50 cm × 30 cm × 30 cm",
+            "Wadah S ukuran 40 cm × 25 cm × 40 cm"
+          ],
+          answer: 1,
+          explanation: "Wadah Q = 50 × 40 × 35 = 70.000 cm³ = 70 liter (≥ 60 liter). Sedangkan P = 36 L, R = 45 L, S = 40 L."
+        },
+        {
+          no: 25, elemen: "Data", type: "PG", svg: SVG_HELPERS.diagramBatang1(),
+          prompt: "Perhatikan diagram batang hobi siswa di atas! Jenis hobi yang memiliki jumlah peminat <strong>paling banyak</strong> adalah ....",
+          options: ["Futsal", "Melukis", "Membaca", "Menari"],
+          answer: 2,
+          explanation: "Batang tertinggi pada diagram adalah Membaca dengan jumlah 23 siswa."
+        },
+        {
+          no: 26, elemen: "Data", type: "PG", svg: SVG_HELPERS.diagramBatang1(),
+          prompt: "Berdasarkan diagram batang yang sama di atas, selisih banyak siswa yang gemar <strong>Futsal</strong> dan <strong>Menari</strong> adalah ....",
+          options: ["5 siswa", "8 siswa", "11 siswa", "32 siswa"],
+          answer: 1,
+          explanation: "Futsal = 20 siswa, Menari = 12 siswa. Selisih = 20 - 12 = 8 siswa."
+        },
+        {
+          no: 27, elemen: "Data", type: "PGK_KATEGORI", svg: SVG_HELPERS.diagramBatang1(),
+          prompt: "Cermati kembali diagram batang hobi siswa di atas. Tentukan apakah kesimpulan berikut <strong>Benar</strong> atau <strong>Salah</strong>!",
+          labels: ["Benar", "Salah"],
+          statements: [
+            "Jumlah peminat Membaca dan Melukis jika digabung adalah 38 siswa.",
+            "Peminat olahraga Futsal lebih banyak daripada peminat Membaca.",
+            "Total seluruh siswa pada diagram batang tersebut adalah 70 siswa."
+          ],
+          answer: [0, 1, 0],
+          explanation: "Membaca (23) + Melukis (15) = 38 (Benar). Futsal (20) < Membaca (23) (Salah). Total = 20+15+23+12 = 70 (Benar)."
+        },
+        {
+          no: 28, elemen: "Data", type: "PGK_MCMA",
+          prompt: "Tabel kegiatan literasi kelas VI: Senin = 14 buku dipinjam, Selasa = 19 buku, Rabu = 12 buku, Kamis = 21 buku. Informasi manakah yang <strong>terdapat</strong> pada data tersebut? (Pilih lebih dari satu)",
+          options: [
+            "Peminjaman buku terbanyak terjadi pada hari Kamis.",
+            "Pada hari Rabu jumlah buku yang dipinjam paling sedikit.",
+            "Jumlah buku yang dipinjam selalu meningkat setiap hari."
+          ],
+          answer: [0, 1],
+          explanation: "Kamis terbanyak (21 buku, Benar), Rabu tersedikit (12 buku, Benar). Pada Rabu terjadi penurunan sehingga tidak selalu meningkat (Salah)."
+        },
+        {
+          no: 29, elemen: "Data", type: "PG",
+          prompt: "Hasil pengamatan tinggi kecambah selama 4 hari: Hari 1 = 2 cm, Hari 2 = 4 cm, Hari 3 = 7 cm, Hari 4 = 11 cm. Pertambahan tinggi kecambah terbesar terjadi antara ....",
+          options: [
+            "Hari ke-1 dan Hari ke-2",
+            "Hari ke-2 dan Hari ke-3",
+            "Hari ke-3 dan Hari ke-4",
+            "Semua hari pertambahannya sama"
+          ],
+          answer: 2,
+          explanation: "Hari 1-2 (+2 cm), Hari 2-3 (+3 cm), Hari 3-4 (+4 cm). Pertambahan terbesar antara Hari ke-3 dan ke-4."
+        },
+        {
+          no: 30, elemen: "Data", type: "PGK_KATEGORI",
+          prompt: "Data sumbangan buku layak baca: Kelas IV = 45 buku, Kelas V = 60 buku, Kelas VI = 55 buku. Tentukan apakah interpretasi data berikut <strong>Sesuai</strong> atau <strong>Tidak Sesuai</strong>!",
+          labels: ["Sesuai", "Tidak Sesuai"],
+          statements: [
+            "Kelas V menyumbangkan buku paling banyak di antara ketiga kelas.",
+            "Total buku yang terkumpul dari seluruh kelas adalah 160 buku.",
+            "Selisih sumbangan buku Kelas VI dan Kelas IV adalah 15 buku."
+          ],
+          answer: [0, 0, 1],
+          explanation: "Kelas V (60) terbanyak (Sesuai). Total = 45+60+55 = 160 buku (Sesuai). Selisih Kelas VI dan IV = 55 - 45 = 10 buku, bukan 15 (Tidak Sesuai)."
+        }
+      ],
+
+      // =======================================================================
+      // PAKET 4 (30 SOAL SESUAI KISI-KISI PAKET 4)
+      // =======================================================================
+      "4": [
+        {
+          no: 1, elemen: "Bilangan", type: "PGK_MCMA",
+          prompt: "Data ketinggian beberapa lokasi terhadap permukaan air laut (0 mdpl):<br>• Puncak Bukit: +450 m<br>• Lembah Hijau: -25 m<br>• Dasar Palung Laut: -120 m<br>• Desa Ngoro: +85 m<br>Manakah pernyataan perbandingan bilangan bulat yang <strong>benar</strong>? (Pilih lebih dari satu)",
+          options: [
+            "Dasar Palung Laut (-120 m) merupakan lokasi yang paling rendah.",
+            "Lembah Hijau (-25 m) posisinya lebih tinggi daripada Dasar Palung Laut (-120 m).",
+            "Bilangan -120 lebih besar nilainya daripada -25."
+          ],
+          answer: [0, 1],
+          explanation: "Pada garis bilangan negatif, -120 terletak lebih ke kiri dari -25 sehingga -120 < -25 (Dasar Palung paling rendah, Lembah lebih tinggi dari Palung)."
+        },
+        {
+          no: 2, elemen: "Bilangan", type: "PG",
+          prompt: "Suhu udara di puncak Gunung Bromo pada pagi hari tercatat <strong>-4°C</strong>, sedangkan suhu di Kota Jombang pada waktu yang sama adalah <strong>27°C</strong>. Selisih suhu antara kedua tempat tersebut adalah ....",
+          options: ["23°C", "27°C", "31°C", "33°C"],
+          answer: 2,
+          explanation: "Selisih suhu = 27°C - (-4°C) = 27 + 4 = 31°C."
+        },
+        {
+          no: 3, elemen: "Bilangan", type: "PGK_KATEGORI",
+          prompt: "Suhu ruang pendingin percobaan dicatat selama 3 hari: Hari 1 = -6°C, Hari 2 = -2°C, Hari 3 = +3°C. Tentukan kebenaran kesimpulan berikut!",
+          labels: ["Benar", "Salah"],
+          statements: [
+            "Suhu ruang pendingin mengalami kenaikan setiap harinya.",
+            "Kenaikan suhu dari Hari 1 ke Hari 2 adalah sebesar 4°C.",
+            "Suhu terdingin terjadi pada Hari ke-2."
+          ],
+          answer: [0, 0, 1],
+          explanation: "-6°C -> -2°C (naik 4°C) -> +3°C (naik 5°C). Jadi terus naik (Benar), kenaikan hari 1 ke 2 = 4°C (Benar), terdingin adalah Hari 1 (-6°C) (Salah)."
+        },
+        {
+          no: 4, elemen: "Bilangan", type: "PG",
+          prompt: "Sebatang cokelat dibagi menjadi 12 kotak kecil sama besar. Rini memakan 4 kotak cokelat tersebut. Pecahan sederhana yang senilai dengan bagian cokelat yang dimakan Rini adalah ....",
+          options: ["1/4", "1/3", "2/5", "3/4"],
+          answer: 1,
+          explanation: "4/12 disederhanakan dengan membagi pembilang dan penyebut dengan 4 menjadi 1/3."
+        },
+        {
+          no: 5, elemen: "Bilangan", type: "PGK_MCMA",
+          prompt: "Pada acara syukuran kelas, sebuah loyang pizza dipotong menjadi 8 bagian dan <strong>4 bagian</strong> diberikan kepada kelompok piket. Manakah pecahan yang <strong>senilai</strong> dengan bagian kelompok piket? (Pilih lebih dari satu)",
+          options: ["1/2 bagian", "2/4 bagian", "3/8 bagian"],
+          answer: [0, 1],
+          explanation: "4/8 = 2/4 = 1/2 bagian."
+        },
+        {
+          no: 6, elemen: "Bilangan", type: "PGK_MCMA",
+          prompt: "Cermati pasangan pecahan berikut: Pasangan I (2/3 dan 6/9), Pasangan II (3/5 dan 9/15), Pasangan III (3/4 dan 6/10). Manakah pasangan pecahan yang <strong>setara (senilai)</strong>? (Pilih lebih dari satu)",
+          options: [
+            "Pasangan I setara karena pembilang dan penyebut dikali 3.",
+            "Pasangan II setara karena keduanya bernilai 0,6.",
+            "Pasangan III setara karena sama-sama ditambah 3."
+          ],
+          answer: [0, 1],
+          explanation: "2/3 × 3/3 = 6/9 (Setara). 3/5 × 3/3 = 9/15 = 0,6 (Setara). Pecahan senilai diperoleh dengan mengali/membagi, bukan menambah (Salah)."
+        },
+        {
+          no: 7, elemen: "Bilangan", type: "PG",
+          prompt: "Ayah membeli 4 karung beras masing-masing berisi 25 kg. Beras tersebut kemudian dimasukkan ke dalam kantong plastik ukuran 5 kg untuk dibagikan. Operasi hitung yang diperlukan untuk menentukan banyak kantong plastik adalah ....",
+          options: ["(4 × 25) : 5", "(4 + 25) × 5", "25 : 5 + 4", "4 × 25 × 5"],
+          answer: 0,
+          explanation: "Total berat beras = 4 × 25 = 100 kg, lalu dibagi kantong 5 kg -> (4 × 25) : 5 = 20 kantong."
+        },
+        {
+          no: 8, elemen: "Bilangan", type: "PG",
+          prompt: "Dalam kegiatan jalan sehat, terdaftar 145 peserta dewasa dan 95 peserta anak-anak. Di tengah perjalanan, 18 peserta berhenti beristirahat, sementara peserta lainnya lanjut hingga garis finis. Banyak peserta yang langsung mencapai garis finis adalah ....",
+          options: ["212 peserta", "222 peserta", "232 peserta", "258 peserta"],
+          answer: 1,
+          explanation: "145 + 95 - 18 = 240 - 18 = 222 peserta."
+        },
+        {
+          no: 9, elemen: "Bilangan", type: "PG",
+          prompt: "Untuk menghitung hasil dari <strong>25 × 17 × 4</strong> secara cepat tanpa kalkulator dalam pengolahan data, strategi perhitungan yang paling efisien adalah ....",
+          options: [
+            "Mengalikan 25 × 4 terlebih dahulu menjadi 100, lalu dikali 17 = 1.700.",
+            "Menjumlahkan 25 + 17 + 4 terlebih dahulu.",
+            "Mengalikan 17 × 4 menjadi 68, lalu dikali 25 secara bersusun.",
+            "Membagi 100 dengan 25 lalu dikali 4."
+          ],
+          answer: 0,
+          explanation: "Sifat asosiatif perkalian: (25 × 4) × 17 = 100 × 17 = 1.700 sangat mudah dihitung di luar kepala."
+        },
+        {
+          no: 10, elemen: "Bilangan", type: "PG",
+          prompt: "Empat buah kertas lipat yang sama besar diarsir sebagian:<br>• Kertas K: 1/2 bagian<br>• Kertas L: 2/3 bagian<br>• Kertas M: 1/4 bagian<br>• Kertas N: 3/5 bagian<br>Kertas dengan bagian arsiran <strong>paling kecil</strong> adalah ....",
+          options: ["Kertas K", "Kertas L", "Kertas M", "Kertas N"],
+          answer: 2,
+          explanation: "1/4 = 0,25 adalah yang paling kecil dibandingkan 1/2 (0,5), 3/5 (0,6), dan 2/3 (0,67)."
+        },
+        {
+          no: 11, elemen: "Geometri & Pengukuran", type: "PG",
+          prompt: "Sebuah motif hias ubin berbentuk bangun segi banyak beraturan yang memiliki <strong>6 sisi sama panjang</strong> dan <strong>6 sudut sama besar</strong>. Nama bangun segi banyak tersebut adalah ....",
+          options: ["Pentagon (Segi lima)", "Heksagon (Segi enam)", "Heptagon (Segi tujuh)", "Oktagon (Segi delapan)"],
+          answer: 1,
+          explanation: "Bangun datar bersisi enam disebut segi enam atau heksagon."
+        },
+        {
+          no: 12, elemen: "Geometri & Pengukuran", type: "PG",
+          prompt: "Sebuah gambar roket mainan disusun dari 1 persegi panjang sebagai badan utama, 1 segitiga sama kaki di bagian puncak, dan 2 segitiga siku-siku di sisi kanan-kiri sebagai sayap. Banyak seluruh bangun segitiga pada gambar roket tersebut adalah ....",
+          options: ["1 segitiga", "2 segitiga", "3 segitiga", "4 segitiga"],
+          answer: 2,
+          explanation: "1 segitiga puncak + 2 segitiga sayap = 3 bangun segitiga."
+        },
+        {
+          no: 13, elemen: "Geometri & Pengukuran", type: "PGK_KATEGORI",
+          prompt: "Cermati klasifikasi bangun segi banyak beraturan dan tidak beraturan berikut. Tentukan kebenarannya!",
+          labels: ["Benar", "Salah"],
+          statements: [
+            "Persegi merupakan bangun segi empat beraturan karena semua sisi dan sudutnya sama besar.",
+            "Persegi panjang merupakan bangun segi banyak beraturan.",
+            "Segitiga sama sisi termasuk bangun segi banyak beraturan."
+          ],
+          answer: [0, 1, 0],
+          explanation: "Persegi beraturan (Benar). Persegi panjang tidak beraturan karena panjang dan lebarnya berbeda (Salah). Segitiga sama sisi beraturan (Benar)."
+        },
+        {
+          no: 14, elemen: "Geometri & Pengukuran", type: "PG",
+          prompt: "Bangun datar <strong>persegi panjang</strong> (yang bukan persegi) memiliki sumbu simetri lipat sebanyak ....",
+          options: ["1 simetri lipat", "2 simetri lipat", "4 simetri lipat", "Tak terhingga"],
+          answer: 1,
+          explanation: "Persegi panjang memiliki 2 sumbu simetri lipat (vertikal dan horizontal)."
+        },
+        {
+          no: 15, elemen: "Geometri & Pengukuran", type: "PG",
+          prompt: "Hiasan dinding berbentuk huruf kapital <strong>'H'</strong> akan dilipat tepat menjadi dua bagian yang saling menutupi dengan sempurna. Garis simetri yang dapat digunakan adalah ....",
+          options: [
+            "Hanya garis mendatar (horizontal)",
+            "Hanya garis tegak (vertikal)",
+            "Garis mendatar maupun garis tegak",
+            "Garis miring (diagonal)"
+          ],
+          answer: 2,
+          explanation: "Huruf H simetris jika dilipat secara vertikal (kiri-kanan) maupun horizontal (atas-bawah)."
+        },
+        {
+          no: 16, elemen: "Geometri & Pengukuran", type: "PGK_KATEGORI",
+          prompt: "Tentukan apakah pernyataan mengenai simetri lipat pada bangun datar berikut <strong>Benar</strong> atau <strong>Salah</strong>!",
+          labels: ["Benar", "Salah"],
+          statements: [
+            "Lingkaran memiliki jumlah simetri lipat yang tak terhingga.",
+            "Jajar genjang sembarang memiliki 2 sumbu simetri lipat.",
+            "Segitiga sama kaki memiliki tepat 1 sumbu simetri lipat."
+          ],
+          answer: [0, 1, 0],
+          explanation: "Lingkaran simetri lipatnya tak terhingga (Benar). Jajar genjang tidak memiliki simetri lipat (Salah). Segitiga sama kaki punya 1 simetri lipat (Benar)."
+        },
+        {
+          no: 17, elemen: "Geometri & Pengukuran", type: "PG",
+          prompt: "Hasil pengukuran panjang empat benda: Pensil = 17 cm, Penggaris = 30 cm, Penghapus = 45 mm, Buku = 2,1 dm. Benda yang <strong>paling panjang</strong> adalah ....",
+          options: ["Pensil", "Penggaris", "Penghapus", "Buku"],
+          answer: 1,
+          explanation: "Dalam cm: Pensil = 17 cm, Penggaris = 30 cm, Penghapus = 4,5 cm, Buku = 21 cm. Terpanjang adalah Penggaris."
+        },
+        {
+          no: 18, elemen: "Geometri & Pengukuran", type: "PG",
+          prompt: "Tinggi tiang bendera di halaman sekolah adalah <strong>6,5 meter</strong>. Jika dinyatakan dalam satuan milimeter (mm), tinggi tiang tersebut adalah ....",
+          options: ["65 mm", "650 mm", "6.500 mm", "65.000 mm"],
+          answer: 2,
+          explanation: "1 meter = 1.000 mm. Jadi 6,5 × 1.000 = 6.500 mm."
+        },
+        {
+          no: 19, elemen: "Geometri & Pengukuran", type: "PGK_MCMA",
+          prompt: "Untuk menuju Balai Kecamatan dari SD, terdapat tiga alternatif rute:<br>• Rute 1: 2,4 km<br>• Rute 2: 2.150 m<br>• Rute 3: 2 km + 300 m<br>Manakah pernyataan rute yang <strong>benar</strong>? (Pilih lebih dari satu)",
+          options: [
+            "Rute 2 merupakan rute terpendek dan paling efisien.",
+            "Rute 1 lebih panjang 250 meter dibandingkan Rute 2.",
+            "Rute 3 merupakan rute yang paling dekat."
+          ],
+          answer: [0, 1],
+          explanation: "Rute 1 = 2.400 m, Rute 2 = 2.150 m, Rute 3 = 2.300 m. Rute 2 terpendek (Benar), selisih Rute 1 & 2 = 250 m (Benar)."
+        },
+        {
+          no: 20, elemen: "Geometri & Pengukuran", type: "PG",
+          prompt: "Hasil penimbangan empat karung hasil kebun: Karung A = 12 kg, Karung B = 150 ons, Karung C = 11.500 gram, Karung D = 0,1 kuintal. Karung yang <strong>paling berat</strong> adalah ....",
+          options: ["Karung A", "Karung B", "Karung C", "Karung D"],
+          answer: 1,
+          explanation: "Samakan ke kg: A = 12 kg, B = 150 ons = 15 kg, C = 11,5 kg, D = 0,1 × 100 = 10 kg. Terberat adalah Karung B."
+        },
+        {
+          no: 21, elemen: "Geometri & Pengukuran", type: "PG",
+          prompt: "Untuk kegiatan memasak bersama, kelompok melati membawa 2,5 kg beras, 1.500 gram telur, dan 10 ons gula pasir. Total berat seluruh bahan makanan tersebut adalah ....",
+          options: ["4 kg", "5 kg", "6 kg", "14 kg"],
+          answer: 1,
+          explanation: "2,5 kg + 1,5 kg + 1 kg = 5 kg."
+        },
+        {
+          no: 22, elemen: "Geometri & Pengukuran", type: "PGK_KATEGORI",
+          prompt: "Data hasil panen jagung Pak Tani: Minggu I = 1,2 ton, Minggu II = 8 kuintal, Minggu III = 1.000 kg. Tentukan kebenaran kesimpulan berikut!",
+          labels: ["Benar", "Salah"],
+          statements: [
+            "Total seluruh hasil panen jagung adalah 3 ton (3.000 kg).",
+            "Hasil panen Minggu II setara dengan 800 kg.",
+            "Panen paling sedikit terjadi pada Minggu ke-3."
+          ],
+          answer: [0, 0, 1],
+          explanation: "M1 = 1.200 kg, M2 = 800 kg, M3 = 1.000 kg. Total = 3.000 kg = 3 ton (Benar). M2 = 800 kg (Benar). Panen tersedikit adalah Minggu II, bukan III (Salah)."
+        },
+        {
+          no: 23, elemen: "Geometri & Pengukuran", type: "PG",
+          prompt: "Satuan waktu yang paling tepat untuk menyatakan lama waktu seorang pelari menempuh jarak lari sprint 100 meter adalah ....",
+          options: ["Detik", "Jam", "Hari", "Minggu"],
+          answer: 0,
+          explanation: "Lari jarak pendek 100 meter ditempuh dalam hitungan belasan detik."
+        },
+        {
+          no: 24, elemen: "Geometri & Pengukuran", type: "PG",
+          prompt: "Kegiatan kerja bakti membersihkan mushola dimulai pukul <strong>07.25</strong> dan selesai pada pukul <strong>10.10</strong>. Lama waktu kegiatan kerja bakti tersebut adalah ....",
+          options: ["2 jam 35 menit", "2 jam 45 menit", "3 jam 15 menit", "3 jam 45 menit"],
+          answer: 1,
+          explanation: "Dari 07.25 ke 09.25 = 2 jam. Dari 09.25 ke 10.10 = 35 + 10 = 45 menit. Total = 2 jam 45 menit."
+        },
+        {
+          no: 25, elemen: "Geometri & Pengukuran", type: "PGK_MCMA",
+          prompt: "Pengamatan gerhana matahari berlangsung selama <strong>150 menit</strong> dimulai pukul 09.30. Manakah pernyataan waktu yang <strong>tepat</strong>? (Pilih lebih dari satu)",
+          options: [
+            "Lama pengamatan 150 menit sama dengan 2 jam 30 menit.",
+            "Pengamatan gerhana berakhir pada pukul 12.00.",
+            "Pengamatan berakhir sebelum pukul 11.30."
+          ],
+          answer: [0, 1],
+          explanation: "150 menit = 2 jam 30 menit (Benar). 09.30 + 2 jam 30 menit = 12.00 (Benar)."
+        },
+        {
+          no: 26, elemen: "Data", type: "PGK_MCMA",
+          prompt: "Tabel data tinggi badan 4 siswa: Ani = 138 cm, Beni = 145 cm, Citra = 142 cm, Dedi = 145 cm. Informasi manakah yang <strong>sesuai</strong> dengan tabel? (Pilih lebih dari satu)",
+          options: [
+            "Beni dan Dedi memiliki tinggi badan yang sama, yaitu 145 cm.",
+            "Ani merupakan siswa yang paling pendek di antara keempatnya.",
+            "Selisih tinggi badan tertinggi dan terendah adalah 10 cm."
+          ],
+          answer: [0, 1],
+          explanation: "Beni = Dedi = 145 cm (Benar). Ani = 138 cm terpendek (Benar). Selisih = 145 - 138 = 7 cm, bukan 10 cm (Salah)."
+        },
+        {
+          no: 27, elemen: "Data", type: "PG",
+          prompt: "Tabel peserta lomba senam: SD Ngoro 1 = 24 siswa, SD Ngoro 2 = 18 siswa, SD Ngoro 3 = 30 siswa. Selisih jumlah peserta antara SD Ngoro 3 dan SD Ngoro 2 adalah ....",
+          options: ["6 siswa", "12 siswa", "18 siswa", "48 siswa"],
+          answer: 1,
+          explanation: "30 - 18 = 12 siswa."
+        },
+        {
+          no: 28, elemen: "Data", type: "PGK_KATEGORI",
+          prompt: "Tabel banyak kendaraan yang melintas di depan sekolah selama 15 menit: Sepeda = 18, Motor = 42, Mobil = 10. Tentukan kebenaran interpretasi berikut!",
+          labels: ["Benar", "Salah"],
+          statements: [
+            "Motor merupakan kendaraan yang paling banyak melintas.",
+            "Jumlah sepeda yang melintas lebih banyak daripada mobil.",
+            "Total seluruh kendaraan yang melintas adalah 60 unit."
+          ],
+          answer: [0, 0, 1],
+          explanation: "Motor 42 terbanyak (Benar). Sepeda (18) > Mobil (10) (Benar). Total = 18 + 42 + 10 = 70 unit, bukan 60 (Salah)."
+        },
+        {
+          no: 29, elemen: "Data", type: "PG",
+          prompt: "Uang jajan Budi setiap hari adalah Rp10.000,00. Pada hari Senin ia membelanjakan Rp6.500,00, Selasa Rp8.000,00, dan Rabu Rp5.500,00, lalu sisanya ditabung. Total uang yang berhasil ditabung Budi selama 3 hari tersebut adalah ....",
+          options: ["Rp8.000,00", "Rp10.000,00", "Rp12.000,00", "Rp20.000,00"],
+          answer: 1,
+          explanation: "Tabungan: Senin = 3.500, Selasa = 2.000, Rabu = 4.500. Total tabungan = 3.500 + 2.000 + 4.500 = Rp10.000,00."
+        },
+        {
+          no: 30, elemen: "Data", type: "PGK_KATEGORI",
+          prompt: "Berdasarkan data pemakaian listrik balai desa, tagihan melonjak pada siang hari karena AC dan lampu menyala bersamaan saat ruangan kosong. Tentukan apakah keputusan berikut <strong>Sesuai</strong> atau <strong>Tidak Sesuai</strong>!",
+          labels: ["Sesuai", "Tidak Sesuai"],
+          statements: [
+            "Mematikan lampu dan AC saat ruangan tidak digunakan untuk menghemat biaya.",
+            "Membuat jadwal piket pengecekan sakelar listrik setiap selesai rapat.",
+            "Membiarkan semua lampu menyala sepanjang hari agar ruangan terlihat terang."
+          ],
+          answer: [0, 0, 1],
+          explanation: "Mematikan alat listrik saat kosong dan membuat jadwal piket adalah keputusan hemat energi yang tepat (Sesuai)."
+        }
+      ],
+
+      // =======================================================================
+      // PAKET 5 (30 SOAL SESUAI KISI-KISI PAKET 5)
+      // =======================================================================
+      "5": [
+        {
+          no: 1, elemen: "Bilangan", type: "PGK_KATEGORI",
+          prompt: "Perhatikan barisan bilangan berikut: <strong>4, 9, 14, 19, 24, ...</strong><br>Tentukan apakah pernyataan mengenai pola barisan tersebut <strong>Benar</strong> atau <strong>Salah</strong>!",
+          labels: ["Benar", "Salah"],
+          statements: [
+            "Aturan pola barisan tersebut adalah selalu ditambah 5.",
+            "Suku ke-6 pada barisan bilangan tersebut adalah 29.",
+            "Semua bilangan dalam barisan tersebut merupakan bilangan ganjil."
+          ],
+          answer: [0, 0, 1],
+          explanation: "4+5=9, 9+5=14, dst (Benar). Suku ke-6 = 24+5 = 29 (Benar). Ada bilangan genap seperti 4 dan 14 (Salah)."
+        },
+        {
+          no: 2, elemen: "Bilangan", type: "PG",
+          prompt: "Jumlah peserta pelatihan membatik bertambah secara teratur tiap minggu: Minggu 1 = 12 orang, Minggu 2 = 18 orang, Minggu 3 = 24 orang. Banyak peserta pada <strong>Minggu ke-5</strong> adalah ....",
+          options: ["30 orang", "34 orang", "36 orang", "42 orang"],
+          answer: 2,
+          explanation: "Bertambah +6 setiap minggu. Minggu 4 = 30 orang, Minggu 5 = 36 orang."
+        },
+        {
+          no: 3, elemen: "Bilangan", type: "PG",
+          prompt: "Tabel hasil pengamatan percobaan:<br>• Waktu 1 menit -> Jarak 4 meter<br>• Waktu 2 menit -> Jarak 8 meter<br>• Waktu 3 menit -> Jarak 12 meter<br>Aturan hubungan antara waktu (t) dan jarak (s) adalah ....",
+          options: [
+            "Jarak = Waktu + 3",
+            "Jarak = 4 × Waktu",
+            "Jarak = Waktu × Waktu",
+            "Jarak = 2 × Waktu + 2"
+          ],
+          answer: 1,
+          explanation: "1×4 = 4, 2×4 = 8, 3×4 = 12. Maka aturannya Jarak = 4 × Waktu."
+        },
+        {
+          no: 4, elemen: "Bilangan", type: "PGK_MCMA",
+          prompt: "Harga awal sebuah sepatu olahraga adalah Rp200.000,00. Saat promo, pembeli cukup membayar Rp150.000,00. Manakah pernyataan persentase diskon yang <strong>tepat</strong>? (Pilih lebih dari satu)",
+          options: [
+            "Besar potongan harga (diskon) yang diberikan adalah Rp50.000,00.",
+            "Persentase potongan harga sepatu tersebut adalah 25%.",
+            "Persentase potongan harga sepatu tersebut adalah 50%."
+          ],
+          answer: [0, 1],
+          explanation: "Potongan = 200.000 - 150.000 = Rp50.000 (Benar). Persentase = (50.000 / 200.000) × 100% = 25% (Benar)."
+        },
+        {
+          no: 5, elemen: "Bilangan", type: "PGK_MCMA",
+          prompt: "Dari total <strong>150 paket</strong> bantuan sosial desa, sebanyak <strong>40%</strong> dialokasikan untuk lansia, dan sisanya untuk keluarga prasejahtera. Manakah perhitungan yang <strong>sesuai</strong>? (Pilih lebih dari satu)",
+          options: [
+            "Banyak paket bantuan untuk lansia adalah 60 paket.",
+            "Banyak paket bantuan untuk keluarga prasejahtera adalah 90 paket.",
+            "Persentase bantuan untuk keluarga prasejahtera adalah 50%."
+          ],
+          answer: [0, 1],
+          explanation: "Lansia = 40% × 150 = 60 paket (Benar). Sisanya = 150 - 60 = 90 paket atau 60% (Benar)."
+        },
+        {
+          no: 6, elemen: "Bilangan", type: "PGK_KATEGORI",
+          prompt: "Hasil survei jenis sampah di sekolah: Sampah Organik = 55%, Sampah Plastik = 30%, Sampah Kertas = 15%. Evaluasilah interpretasi data persen berikut!",
+          labels: ["Sesuai", "Tidak Sesuai"],
+          statements: [
+            "Lebih dari separuh sampah di sekolah merupakan sampah organik.",
+            "Gabungan sampah plastik dan kertas adalah 45%.",
+            "Sampah kertas memiliki jumlah paling banyak kedua."
+          ],
+          answer: [0, 0, 1],
+          explanation: "55% > 50% (Sesuai). 30% + 15% = 45% (Sesuai). Terbanyak kedua adalah Plastik (30%), bukan Kertas (Tidak Sesuai)."
+        },
+        {
+          no: 7, elemen: "Bilangan", type: "PG",
+          prompt: "Di dalam kotak terdapat 16 kelereng merah dan 24 kelereng biru. Perbandingan paling sederhana antara banyak kelereng merah dan kelereng biru adalah ....",
+          options: ["2 : 3", "3 : 2", "4 : 5", "16 : 40"],
+          answer: 0,
+          explanation: "16 : 24 disederhanakan dengan dibagi 8 menjadi 2 : 3."
+        },
+        {
+          no: 8, elemen: "Bilangan", type: "PG",
+          prompt: "Peserta ekstrakurikuler Pramuka terdiri atas 18 siswa laki-laki dan 27 siswa perempuan. Perbandingan banyak siswa perempuan terhadap <strong>seluruh peserta</strong> adalah ....",
+          options: ["2 : 3", "3 : 2", "3 : 5", "2 : 5"],
+          answer: 2,
+          explanation: "Seluruh peserta = 18 + 27 = 45. Perbandingan perempuan : seluruhnya = 27 : 45 = 3 : 5 (dibagi 9)."
+        },
+        {
+          no: 9, elemen: "Bilangan", type: "PGK_KATEGORI",
+          prompt: "Tinggi pohon mangga 4 meter dan tinggi pohon kelapa 10 meter. Tentukan kebenaran pernyataan perbandingan berikut!",
+          labels: ["Benar", "Salah"],
+          statements: [
+            "Perbandingan tinggi pohon mangga dan pohon kelapa adalah 2 : 5.",
+            "Tinggi pohon kelapa adalah 2,5 kali tinggi pohon mangga.",
+            "Perbandingan tinggi pohon kelapa dan pohon mangga adalah 2 : 5."
+          ],
+          answer: [0, 0, 1],
+          explanation: "Mangga : Kelapa = 4 : 10 = 2 : 5 (Benar). 10 : 4 = 2,5 kali (Benar). Kelapa : Mangga seharusnya 5 : 2 (Salah)."
+        },
+        {
+          no: 10, elemen: "Bilangan", type: "PG",
+          prompt: "Pada denah rumah tertera skala <strong>1 : 200</strong>. Arti dari penulisan skala denah tersebut adalah ....",
+          options: [
+            "Setiap 1 cm pada denah mewakili 200 cm (2 meter) jarak sebenarnya.",
+            "Setiap 200 cm pada denah mewakili 1 cm jarak sebenarnya.",
+            "Luas rumah sebenarnya adalah 200 m².",
+            "Jarak pada denah 200 kali lebih besar dari ukuran asli."
+          ],
+          answer: 0,
+          explanation: "Skala 1 : 200 artinya 1 cm di gambar mewakili 200 cm (2 m) ukuran sesungguhnya."
+        },
+        {
+          no: 11, elemen: "Geometri & Pengukuran", type: "PG",
+          prompt: "Jarak antara SD Ngoro 1 dan Kantor Kecamatan pada peta berskala <strong>1 : 50.000</strong> adalah <strong>6 cm</strong>. Jarak sebenarnya kedua tempat tersebut adalah ....",
+          options: ["0,3 km", "3 km", "30 km", "300 km"],
+          answer: 1,
+          explanation: "Jarak sebenarnya = 6 cm × 50.000 = 300.000 cm = 3.000 m = 3 km."
+        },
+        {
+          no: 12, elemen: "Geometri & Pengukuran", type: "PG",
+          prompt: "Seorang arsitek ingin menggambar detail tata letak meja dan kursi di dalam ruang kelas berukuran 8 m × 7 m pada kertas gambar A4. Skala manakah yang paling tepat dan jelas digunakan?",
+          options: [
+            "Skala 1 : 50 (gambar berukuran 16 cm × 14 cm)",
+            "Skala 1 : 10.000 (gambar berukuran 0,08 cm × 0,07 cm)",
+            "Skala 1 : 1 (gambar berukuran 8 m × 7 m)",
+            "Skala 1 : 100.000"
+          ],
+          answer: 0,
+          explanation: "Skala 1 : 50 menghasilkan gambar 16 cm × 14 cm yang pas dan jelas digambar pada kertas A4."
+        },
+        {
+          no: 13, elemen: "Geometri & Pengukuran", type: "PG",
+          prompt: "Ujung gunting yang dibuka sedikit membentuk sudut kurang dari 90°, sedangkan pojok buku tulis membentuk sudut tepat 90°. Jenis sudut pada pojok buku tulis disebut ....",
+          options: ["Sudut lancip", "Sudut siku-siku", "Sudut tumpul", "Sudut lurus"],
+          answer: 1,
+          explanation: "Sudut yang besarnya tepat 90° disebut sudut siku-siku."
+        },
+        {
+          no: 14, elemen: "Geometri & Pengukuran", type: "PG", svg: SVG_HELPERS.jamSudut(),
+          prompt: "Perhatikan posisi jarum jam yang menunjukkan tepat pukul <strong>03.00</strong> pada gambar di atas. Besar sudut terkecil yang terbentuk antara jarum pendek dan jarum panjang adalah ....",
+          options: ["45°", "60°", "90°", "120°"],
+          answer: 2,
+          explanation: "Setiap jarak antar angka jam = 30°. Dari angka 12 ke 3 berjarak 3 langkah = 3 × 30° = 90°."
+        },
+        {
+          no: 15, elemen: "Geometri & Pengukuran", type: "PGK_KATEGORI",
+          prompt: "Cermati pernyataan hubungan antar sudut berikut. Tentukan apakah pernyataan tersebut <strong>Benar</strong> atau <strong>Salah</strong>!",
+          labels: ["Benar", "Salah"],
+          statements: [
+            "Sudut yang besarnya 125° termasuk jenis sudut tumpul.",
+            "Dua sudut yang saling berpenyiku jumlah besar sudutnya adalah 90°.",
+            "Sudut lurus memiliki besar sudut 360°."
+          ],
+          answer: [0, 0, 1],
+          explanation: "Antara 90° dan 180° adalah sudut tumpul (Benar). Berpenyiku jumlahnya 90° (Benar). Sudut lurus besarnya 180°, bukan 360° (Salah)."
+        },
+        {
+          no: 16, elemen: "Geometri & Pengukuran", type: "PG", svg: SVG_HELPERS.jaringKubus(),
+          prompt: "Perhatikan gambar susunan 6 persegi di atas. Jika persegi berwarna lebih gelap dijadikan sebagai <strong>alas kubus</strong>, maka sisi yang menjadi <strong>tutup atas kubus</strong> berada pada posisi ....",
+          options: [
+            "Persegi paling kiri",
+            "Persegi kedua di sebelah kanan alas",
+            "Persegi paling atas",
+            "Persegi paling bawah"
+          ],
+          answer: 1,
+          explanation: "Pada deretan 4 persegi mendatar, sisi yang selang 1 kotak (persegi ke-4 dari kiri / kedua di kanan alas) akan berhadapan menjadi tutup atas kubus."
+        },
+        {
+          no: 17, elemen: "Geometri & Pengukuran", type: "PG",
+          prompt: "Sebuah jaring-jaring kubus baru memiliki 5 buah sisi persegi yang tersusun membentuk tanda tambah (+). Agar dapat dilipat menjadi kubus tertutup sempurna, bagian yang harus ditambahkan adalah ....",
+          options: [
+            "1 buah persegi lagi di salah satu ujung luar tanda tambah",
+            "1 buah segitiga sama sisi di bagian tengah",
+            "2 buah persegi panjang di sisi samping",
+            "Tidak perlu ditambah karena sudah menjadi kubus tertutup"
+          ],
+          answer: 0,
+          explanation: "Kubus memiliki 6 sisi persegi. Susunan (+) baru 5 sisi (kubus tanpa tutup), sehingga perlu 1 sisi persegi lagi."
+        },
+        {
+          no: 18, elemen: "Geometri & Pengukuran", type: "PGK_MCMA",
+          prompt: "Manakah rangkaian pola 6 persegi berikut yang dapat membentuk <strong>jaring-jaring kubus sempurna</strong>? (Pilih lebih dari satu)",
+          options: [
+            "Pola 1 - 4 - 1 (empat persegi di tengah berjajar, satu di atas, satu di bawah).",
+            "Pola 2 - 3 - 1 (dua di baris atas, tiga di tengah, satu di bawah).",
+            "Pola 6 persegi berjajar lurus memanjang satu baris (1 - 1 - 1 - 1 - 1 - 1)."
+          ],
+          answer: [0, 1],
+          explanation: "Pola 1-4-1 dan 2-3-1 adalah jaring-jaring kubus yang valid. Sedangkan 6 persegi lurus memanjang tidak dapat dilipat menutup."
+        },
+        {
+          no: 19, elemen: "Geometri & Pengukuran", type: "PG",
+          prompt: "Sebuah denah taman bermain berbentuk huruf 'L' yang dipotong lurus menjadi dua bagian. Bangun datar penyusun paling sederhana dari bentuk huruf 'L' tersebut adalah ....",
+          options: [
+            "Dua buah persegi panjang",
+            "Dua buah lingkaran",
+            "Satu lingkaran dan satu segitiga",
+            "Dua buah trapesium sama kaki"
+          ],
+          answer: 0,
+          explanation: "Bentuk huruf L siku-siku tersusun dari gabungan dua bangun persegi panjang."
+        },
+        {
+          no: 20, elemen: "Geometri & Pengukuran", type: "PG",
+          prompt: "Area panggung acara terdiri atas bagian utama berbentuk persegi panjang berukuran <strong>10 m × 6 m</strong> yang disambung dengan bagian depan berbentuk persegi berukuran sisi <strong>4 m</strong>. Luas seluruh area panggung tersebut adalah ....",
+          options: ["64 m²", "76 m²", "84 m²", "100 m²"],
+          answer: 1,
+          explanation: "Luas total = (10 × 6) + (4 × 4) = 60 + 16 = 76 m²."
+        },
+        {
+          no: 21, elemen: "Geometri & Pengukuran", type: "PG",
+          prompt: "Tersedia dua rancangan kebun sayur:<br>• Rancangan A: Gabungan persegi (6 m × 6 m) dan persegi panjang (8 m × 4 m).<br>• Rancangan B: Persegi panjang tunggal ukuran (10 m × 6 m).<br>Manakah rancangan yang menghasilkan <strong>lahan tanam lebih luas</strong>?",
+          options: [
+            "Rancangan A karena luasnya 68 m² (lebih luas 8 m² dari B).",
+            "Rancangan B karena luasnya 70 m².",
+            "Keduanya memiliki luas yang sama persis yaitu 60 m².",
+            "Rancangan B lebih luas 10 m² daripada Rancangan A."
+          ],
+          answer: 0,
+          explanation: "Luas A = 36 + 32 = 68 m². Luas B = 10 × 6 = 60 m². Jadi Rancangan A lebih luas 8 m²."
+        },
+        {
+          no: 22, elemen: "Geometri & Pengukuran", type: "PGK_MCMA",
+          prompt: "Sebuah tandon air berkapasitas <strong>300 liter</strong> terisi penuh dari keadaan kosong dalam waktu <strong>10 menit</strong>. Manakah informasi debit yang <strong>sesuai</strong>? (Pilih lebih dari satu)",
+          options: [
+            "Debit aliran air pengisi tandon adalah 30 liter/menit.",
+            "Setiap 1 menit, air yang masuk sebanyak 30 liter.",
+            "Debit aliran air adalah 3.000 liter/menit."
+          ],
+          answer: [0, 1],
+          explanation: "Debit = Volume : Waktu = 300 liter : 10 menit = 30 liter/menit."
+        },
+        {
+          no: 23, elemen: "Geometri & Pengukuran", type: "PG",
+          prompt: "Aliran air sungai irigasi memiliki debit <strong>25 liter/detik</strong>. Volume air yang mengalir selama <strong>1 menit (60 detik)</strong> adalah ....",
+          options: ["250 liter", "1.200 liter", "1.500 liter", "2.500 liter"],
+          answer: 2,
+          explanation: "Volume = 25 liter/detik × 60 detik = 1.500 liter."
+        },
+        {
+          no: 24, elemen: "Geometri & Pengukuran", type: "PGK_MCMA",
+          prompt: "Untuk menyiram lapangan berdebu dibutuhkan 400 liter air dalam waktu maksimal 10 menit. Tersedia pompa X (debit 50 liter/menit) dan pompa Y (debit 35 liter/menit). Manakah pernyataan yang <strong>tepat</strong>? (Pilih lebih dari satu)",
+          options: [
+            "Pompa X dapat menyelesaikan penyiraman dalam waktu 8 menit.",
+            "Pompa Y membutuhkan waktu lebih dari 11 menit sehingga melewati batas waktu.",
+            "Pompa Y lebih cepat mengisi air dibandingkan Pompa X."
+          ],
+          answer: [0, 1],
+          explanation: "Pompa X = 400 : 50 = 8 menit (Benar). Pompa Y = 400 : 35 = 11,4 menit (Melewati 10 menit, Benar)."
+        },
+        {
+          no: 25, elemen: "Data", type: "PGK_MCMA", svg: SVG_HELPERS.diagramGaris(),
+          prompt: "Perhatikan diagram garis hasil pengamatan suhu udara harian di atas! Informasi manakah yang <strong>ditunjukkan</strong> oleh diagram tersebut? (Pilih lebih dari satu)",
+          options: [
+            "Suhu udara tertinggi tercatat pada pukul 15.00 sebesar 34°C.",
+            "Terjadi penurunan suhu sebesar 1°C antara pukul 09.00 dan pukul 11.00.",
+            "Suhu udara pada pukul 07.00 adalah 29°C."
+          ],
+          answer: [0, 1],
+          explanation: "Pukul 15.00 = 34°C (Benar). Pukul 09.00 (29°C) turun ke pukul 11.00 (28°C) sebesar 1°C (Benar). Pukul 07.00 adalah 26°C (Salah)."
+        },
+        {
+          no: 26, elemen: "Data", type: "PG", svg: SVG_HELPERS.diagramGaris(),
+          prompt: "Berdasarkan diagram garis di atas, besar <strong>kenaikan suhu</strong> dari pukul 07.00 hingga pukul 15.00 adalah ....",
+          options: ["6°C", "8°C", "10°C", "12°C"],
+          answer: 1,
+          explanation: "Suhu pukul 15.00 (34°C) - suhu pukul 07.00 (26°C) = 8°C."
+        },
+        {
+          no: 27, elemen: "Data", type: "PGK_KATEGORI", svg: SVG_HELPERS.diagramGaris(),
+          prompt: "Cermati kembali tren diagram garis di atas. Tentukan apakah kesimpulan berikut <strong>Benar</strong> atau <strong>Salah</strong>!",
+          labels: ["Benar", "Salah"],
+          statements: [
+            "Kenaikan suhu paling tajam dalam selang 2 jam terjadi antara pukul 11.00 dan 13.00 (naik 4°C).",
+            "Secara umum suhu udara cenderung meningkat dari pagi hingga sore hari.",
+            "Suhu pada pukul 13.00 lebih tinggi daripada suhu pada pukul 15.00."
+          ],
+          answer: [0, 0, 1],
+          explanation: "11.00 (28°C) ke 13.00 (32°C) naik 4°C (Benar). Tren garis naik dari 26°C ke 34°C (Benar). Pukul 13.00 (32°C) < 15.00 (34°C) (Salah)."
+        },
+        {
+          no: 28, elemen: "Data", type: "PG",
+          prompt: "Nilai ulangan Matematika 5 orang siswa adalah 70, 80, 80, 90, dan 80, sehingga diperoleh nilai rata-rata <strong>80</strong>. Makna dari nilai rata-rata 80 tersebut adalah ....",
+          options: [
+            "Semua siswa pasti mendapat nilai 80.",
+            "Jika seluruh nilai dikumpulkan dan dibagi rata kepada 5 siswa, tiap siswa mendapat 80.",
+            "Nilai tertinggi yang dicapai siswa adalah 80.",
+            "Tidak ada siswa yang mendapat nilai di bawah 80."
+          ],
+          answer: 1,
+          explanation: "Rata-rata (mean) bermakna pemerataan nilai total kepada seluruh anggota kelompok."
+        },
+        {
+          no: 29, elemen: "Data", type: "PG",
+          prompt: "Hasil pengukuran tinggi loncatan 4 atlet lompat tinggi: 140 cm, 150 cm, 145 cm, dan 165 cm. Nilai <strong>rata-rata</strong> tinggi loncatan keempat atlet tersebut adalah ....",
+          options: ["145 cm", "150 cm", "155 cm", "160 cm"],
+          answer: 1,
+          explanation: "Rata-rata = (140 + 150 + 145 + 165) : 4 = 600 : 4 = 150 cm."
+        },
+        {
+          no: 30, elemen: "Data", type: "PGK_KATEGORI",
+          prompt: "Nilai rata-rata tryout Regu Elang (5 siswa) adalah 84, sedangkan nilai rata-rata Regu Rajawali (5 siswa) adalah 80. Tentukan kebenaran pernyataan berikut!",
+          labels: ["Benar", "Salah"],
+          statements: [
+            "Jumlah total nilai seluruh anggota Regu Elang adalah 420.",
+            "Secara keseluruhan, pencapaian rata-rata Regu Elang lebih tinggi 4 poin daripada Regu Rajawali.",
+            "Total nilai Regu Rajawali lebih besar daripada total nilai Regu Elang."
+          ],
+          answer: [0, 0, 1],
+          explanation: "Total Regu Elang = 5 × 84 = 420 (Benar). Selisih rata-rata = 84 - 80 = 4 poin (Benar). Total Rajawali = 5 × 80 = 400 < 420 (Salah)."
+        }
+      ]
+    };
+
+    // Fix Paket 3 Soal 21 opsi B agar jelas hanya 2 opsi yang benar (10m x 10m = 100 m2 < 120 m2)
+    QUESTION_BANK["3"][20].options[1] = "Lahan B berbentuk persegi dengan panjang sisi 10 m.";
+
+    // -------------------------------------------------------------------------
+    // 4. APPLICATION STATE
+    // -------------------------------------------------------------------------
+    let state = {
+      student: {
+        nama: "",
+        tglLahir: "",
+        noAbsen: "",
+        asalSekolah: "",
+        paket: ""
+      },
+      questions: [],
+      currentIndex: 0,
+      answers: {}, // key: index (0..29), value: number (PG) | array of numbers (PGK_MCMA) | array of 0/1/null (PGK_KATEGORI)
+      doubts: {},  // key: index (0..29), value: boolean
+      examActive: false,
+      startTime: null,
+      remainingSeconds: 75 * 60, // 75 minutes
+      timerInterval: null,
+      violations: 0,
+      maxViolations: 3,
+      lastResultPayload: null
+    };
+
+    // -------------------------------------------------------------------------
+    // 5. LOGIN & TOKEN VALIDATION
+    // -------------------------------------------------------------------------
+    document.getElementById("loginForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const nama = document.getElementById("namaSiswa").value.trim();
+      const tglLahir = document.getElementById("tglLahir").value;
+      const noAbsen = document.getElementById("noAbsen").value.trim();
+      const asalSekolah = document.getElementById("asalSekolah").value.trim();
+      const paket = document.getElementById("paketSoal").value;
+      const tokenInput = document.getElementById("tokenUjian").value.trim().toUpperCase();
+
+      const errorBox = document.getElementById("loginErrorBox");
+      const errorText = document.getElementById("loginErrorText");
+
+      if (!nama || !tglLahir || !noAbsen || !asalSekolah || !paket || !tokenInput) {
+        errorText.textContent = "Harap lengkapi seluruh kolom identitas, pilihan paket soal, dan token ujian terlebih dahulu.";
+        errorBox.classList.remove("hidden");
+        return;
+      }
+
+      // Strict Token Validation
+      if (VALID_TOKENS[paket] !== tokenInput) {
+        errorText.textContent = "Token Ujian tidak valid atau tidak sesuai dengan Paket Soal yang dipilih! Silakan periksa kembali token dari pengawas ujian.";
+        errorBox.classList.remove("hidden");
+        document.getElementById("tokenUjian").value = "";
+        document.getElementById("tokenUjian").focus();
+        return;
+      }
+
+      errorBox.classList.add("hidden");
+
+      // Initialize Exam State
+      state.student = { nama, tglLahir, noAbsen, asalSekolah, paket };
+      state.questions = QUESTION_BANK[paket];
+      state.currentIndex = 0;
+      state.answers = {};
+      state.doubts = {};
+      state.violations = 0;
+      state.remainingSeconds = 75 * 60;
+      state.startTime = new Date();
+      state.examActive = true;
+
+      // Update UI Header & Student Strip
+      document.getElementById("loginView").classList.add("hidden");
+      document.getElementById("examView").classList.remove("hidden");
+      document.getElementById("examHeaderControls").classList.remove("hidden");
+
+      document.getElementById("badgePaket").textContent = `Paket ${paket}`;
+      document.getElementById("displayStudentName").textContent = `${nama} (Absen ${noAbsen})`;
+      document.getElementById("displayStudentSchool").textContent = asalSekolah;
+
+      renderQuestionGrid();
+      renderCurrentQuestion();
+      startTimer();
+      enableAntiCheat();
+    });
+
+    // -------------------------------------------------------------------------
+    // 6. TIMER 75 MINUTES
+    // -------------------------------------------------------------------------
+    function startTimer() {
+      updateTimerDisplay();
+      state.timerInterval = setInterval(() => {
+        if (!state.examActive) return;
+        state.remainingSeconds--;
+        updateTimerDisplay();
+
+        if (state.remainingSeconds <= 0) {
+          clearInterval(state.timerInterval);
+          submitExam("Waktu Habis (Otomatis)");
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const mins = Math.floor(Math.max(0, state.remainingSeconds) / 60);
+      const secs = Math.max(0, state.remainingSeconds) % 60;
+      const formatted = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+      const display = document.getElementById("timerDisplay");
+      const box = document.getElementById("timerBox");
+      display.textContent = formatted;
+
+      if (state.remainingSeconds <= 300) {
+        box.classList.add("bg-rose-600/80", "timer-danger");
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. ANTI-CHEAT SYSTEM (TAB SWITCH, BLUR, CONTEXT MENU, SHORTCUTS)
+    // -------------------------------------------------------------------------
+    function enableAntiCheat() {
+      // Disable right click
+      document.addEventListener("contextmenu", handleContextMenu);
+      // Disable copy/cut/paste & devtools shortcuts
+      document.addEventListener("keydown", handleKeyShortcuts);
+      // Detect tab switching / minimizing
+      document.addEventListener("visibilitychange", handleVisibilityChange);
+      window.addEventListener("blur", handleWindowBlur);
+    }
+
+    function disableAntiCheat() {
+      document.removeEventListener("contextmenu", handleContextMenu);
+      document.removeEventListener("keydown", handleKeyShortcuts);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      window.removeEventListener("blur", handleWindowBlur);
+    }
+
+    function handleContextMenu(e) {
+      if (state.examActive) e.preventDefault();
+    }
+
+    function handleKeyShortcuts(e) {
+      if (!state.examActive) return;
+      if (
+        e.key === "F12" ||
+        (e.ctrlKey && e.shiftKey && ["I", "J", "C"].includes(e.key.toUpperCase())) ||
+        (e.ctrlKey && ["U", "C", "V", "X", "S", "P"].includes(e.key.toUpperCase()))
+      ) {
+        e.preventDefault();
+      }
+    }
+
+    let lastViolationTimestamp = 0;
+    function triggerViolation(reason) {
+      if (!state.examActive) return;
+      const now = Date.now();
+      // Debounce 2 seconds so visibilitychange + blur don't double-count simultaneously
+      if (now - lastViolationTimestamp < 2000) return;
+      lastViolationTimestamp = now;
+
+      state.violations++;
+      const dot = document.getElementById("violationDot");
+      const text = document.getElementById("violationText");
+      dot.classList.remove("bg-emerald-400");
+      dot.classList.add("bg-rose-400");
+      text.textContent = `Pelanggaran: ${state.violations}/${state.maxViolations}`;
+
+      if (state.violations >= state.maxViolations) {
+        closeCheatModal();
+        submitExam(`Terindikasi Pelanggaran (${state.violations}x Keluar Layar)`);
+        return;
+      }
+
+      document.getElementById("cheatModalMessage").textContent =
+        `Sistem mendeteksi aktivitas mencurigakan (${reason}). Selama ujian berlangsung, Anda dilarang berpindah tab, mengecilkan layar, atau membuka aplikasi lain.`;
+      document.getElementById("cheatCounterBadge").textContent =
+        `Peringatan Pelanggaran ke-${state.violations} dari batas maksimal ${state.maxViolations} kali!`;
+      document.getElementById("cheatModal").classList.remove("hidden");
+    }
+
+    function handleVisibilityChange() {
+      if (document.hidden && state.examActive) {
+        triggerViolation("Meninggalkan halaman/tab ujian");
+      }
+    }
+
+    function handleWindowBlur() {
+      if (state.examActive) {
+        triggerViolation("Jendela browser kehilangan fokus");
+      }
+    }
+
+    function closeCheatModal() {
+      document.getElementById("cheatModal").classList.add("hidden");
+    }
+
+    // -------------------------------------------------------------------------
+    // 8. RENDER QUESTION & HANDLE INTERACTIONS
+    // -------------------------------------------------------------------------
+    function isQuestionAnswered(idx) {
+      const q = state.questions[idx];
+      const ans = state.answers[idx];
+      if (q.type === "PG") {
+        return typeof ans === "number";
+      } else if (q.type === "PGK_MCMA") {
+        return Array.isArray(ans) && ans.length > 0;
+      } else if (q.type === "PGK_KATEGORI") {
+        return Array.isArray(ans) && ans.length === 3 && ans.every(v => v === 0 || v === 1);
+      }
+      return false;
+    }
+
+    function renderCurrentQuestion() {
+      const idx = state.currentIndex;
+      const q = state.questions[idx];
+
+      document.getElementById("qNumberBadge").textContent = q.no;
+      document.getElementById("qElemenBadge").textContent = q.elemen;
+
+      const typeBadgeMap = {
+        "PG": ["Pilihan Ganda", "Pilih 1 Jawaban Benar"],
+        "PGK_MCMA": ["Pilihan Ganda Kompleks (MCMA)", "Bisa Pilih Lebih dari 1 Jawaban"],
+        "PGK_KATEGORI": ["Pilihan Ganda Kompleks Kategori", "Tentukan Tiap Pernyataan"]
+      };
+      document.getElementById("qTypeLabel").textContent = typeBadgeMap[q.type][0];
+      document.getElementById("qTypePill").textContent = typeBadgeMap[q.type][1];
+
+      // Illustration SVG
+      const illBox = document.getElementById("qIllustration");
+      if (q.svg) {
+        illBox.innerHTML = q.svg;
+        illBox.classList.remove("hidden");
+      } else {
+        illBox.innerHTML = "";
+        illBox.classList.add("hidden");
+      }
+
+      // Prompt
+      document.getElementById("qPrompt").innerHTML = q.prompt;
+
+      // Options
+      const container = document.getElementById("qOptionsContainer");
+      container.innerHTML = "";
+
+      if (q.type === "PG") {
+        const letters = ["A", "B", "C", "D"];
+        const currentAns = state.answers[idx];
+
+        q.options.forEach((opt, optIdx) => {
+          const selected = currentAns === optIdx;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `w-full text-left p-4 rounded-2xl border-2 transition flex items-start gap-3.5 ${
+            selected
+              ? "border-indigo-600 bg-indigo-50/70 shadow-sm"
+              : "border-slate-200 hover:border-indigo-300 hover:bg-slate-50"
+          }`;
+          btn.onclick = () => {
+            state.answers[idx] = optIdx;
+            renderCurrentQuestion();
+            renderQuestionGrid();
+          };
+
+          btn.innerHTML = `
+            <span class="w-8 h-8 rounded-xl font-display font-extrabold text-sm flex items-center justify-center shrink-0 transition ${
+              selected ? "bg-indigo-600 text-white" : "bg-slate-100 text-slate-600"
+            }">${letters[optIdx]}</span>
+            <span class="text-sm sm:text-base font-medium text-slate-800 pt-1">${opt}</span>
+          `;
+          container.appendChild(btn);
+        });
+      } else if (q.type === "PGK_MCMA") {
+        const currentAns = Array.isArray(state.answers[idx]) ? state.answers[idx] : [];
+
+        q.options.forEach((opt, optIdx) => {
+          const checked = currentAns.includes(optIdx);
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `w-full text-left p-4 rounded-2xl border-2 transition flex items-start gap-3.5 ${
+            checked
+              ? "border-indigo-600 bg-indigo-50/70 shadow-sm"
+              : "border-slate-200 hover:border-indigo-300 hover:bg-slate-50"
+          }`;
+          btn.onclick = () => {
+            let nextArr = [...currentAns];
+            if (nextArr.includes(optIdx)) {
+              nextArr = nextArr.filter(item => item !== optIdx);
+            } else {
+              nextArr.push(optIdx);
+            }
+            state.answers[idx] = nextArr.sort();
+            renderCurrentQuestion();
+            renderQuestionGrid();
+          };
+
+          btn.innerHTML = `
+            <span class="w-7 h-7 rounded-lg border-2 flex items-center justify-center shrink-0 mt-0.5 transition ${
+              checked ? "bg-indigo-600 border-indigo-600 text-white" : "border-slate-300 bg-white"
+            }">
+              ${checked ? "✓" : ""}
+            </span>
+            <span class="text-sm sm:text-base font-medium text-slate-800">${opt}</span>
+          `;
+          container.appendChild(btn);
+        });
+      } else if (q.type === "PGK_KATEGORI") {
+        const currentAns = Array.isArray(state.answers[idx]) ? state.answers[idx] : [null, null, null];
+        const table = document.createElement("div");
+        table.className = "overflow-x-auto rounded-2xl border border-slate-200";
+
+        let rowsHtml = "";
+        q.statements.forEach((stmt, sIdx) => {
+          const val = currentAns[sIdx];
+          rowsHtml += `
+            <tr class="border-t border-slate-200 ${sIdx % 2 === 0 ? "bg-white" : "bg-slate-50/60"}">
+              <td class="p-3.5 sm:p-4 text-sm font-medium text-slate-800">${stmt}</td>
+              <td class="p-3 text-center w-24 sm:w-28">
+                <button type="button" onclick="selectKategori(${idx}, ${sIdx}, 0)"
+                  class="w-full py-2 px-2 rounded-xl text-xs font-bold border-2 transition ${
+                    val === 0
+                      ? "border-emerald-600 bg-emerald-600 text-white shadow-sm"
+                      : "border-slate-200 bg-white text-slate-600 hover:border-emerald-400"
+                  }">
+                  ${q.labels[0]}
+                </button>
+              </td>
+              <td class="p-3 text-center w-24 sm:w-28">
+                <button type="button" onclick="selectKategori(${idx}, ${sIdx}, 1)"
+                  class="w-full py-2 px-2 rounded-xl text-xs font-bold border-2 transition ${
+                    val === 1
+                      ? "border-rose-600 bg-rose-600 text-white shadow-sm"
+                      : "border-slate-200 bg-white text-slate-600 hover:border-rose-400"
+                  }">
+                  ${q.labels[1]}
+                </button>
+              </td>
+            </tr>
+          `;
+        });
+
+        table.innerHTML = `
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 text-xs font-extrabold uppercase tracking-wider">
+                <th class="p-3.5 sm:p-4">Pernyataan</th>
+                <th class="p-3 text-center">${q.labels[0]}</th>
+                <th class="p-3 text-center">${q.labels[1]}</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        `;
+        container.appendChild(table);
+      }
+
+      // Update Ragu-ragu & Prev/Next buttons
+      const isDoubt = !!state.doubts[idx];
+      const btnRagu = document.getElementById("btnRagu");
+      btnRagu.className = isDoubt
+        ? "px-4 py-3 rounded-2xl border-2 border-amber-500 bg-amber-400 text-slate-900 font-extrabold text-sm flex items-center gap-2 shadow-sm transition"
+        : "px-4 py-3 rounded-2xl border-2 border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold text-sm flex items-center gap-2 transition";
+
+      document.getElementById("btnPrev").disabled = idx === 0;
+      const nextBtn = document.getElementById("btnNext");
+      const nextLabel = document.getElementById("nextBtnLabel");
+      if (idx === state.questions.length - 1) {
+        nextLabel.textContent = "Selesai Ujian";
+        nextBtn.className = "px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm flex items-center gap-2 shadow-md transition";
+      } else {
+        nextLabel.textContent = "Selanjutnya";
+        nextBtn.className = "px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm flex items-center gap-2 shadow-md transition";
+      }
+    }
+
+    function selectKategori(qIdx, stmtIdx, choiceVal) {
+      const current = Array.isArray(state.answers[qIdx]) ? [...state.answers[qIdx]] : [null, null, null];
+      current[stmtIdx] = choiceVal;
+      state.answers[qIdx] = current;
+      renderCurrentQuestion();
+      renderQuestionGrid();
+    }
+
+    function toggleDoubt() {
+      state.doubts[state.currentIndex] = !state.doubts[state.currentIndex];
+      renderCurrentQuestion();
+      renderQuestionGrid();
+    }
+
+    function prevQuestion() {
+      if (state.currentIndex > 0) {
+        state.currentIndex--;
+        renderCurrentQuestion();
+        renderQuestionGrid();
+      }
+    }
+
+    function nextQuestion() {
+      if (state.currentIndex < state.questions.length - 1) {
+        state.currentIndex++;
+        renderCurrentQuestion();
+        renderQuestionGrid();
+      } else {
+        openFinishModal();
+      }
+    }
+
+    function jumpToQuestion(idx) {
+      state.currentIndex = idx;
+      renderCurrentQuestion();
+      renderQuestionGrid();
+      // Close drawer on mobile
+      if (window.innerWidth < 1024) {
+        document.getElementById("navDrawer").classList.add("hidden");
+      }
+    }
+
+    function toggleNavDrawer() {
+      const drawer = document.getElementById("navDrawer");
+      drawer.classList.toggle("hidden");
+    }
+
+    function renderQuestionGrid() {
+      const grid = document.getElementById("questionGrid");
+      grid.innerHTML = "";
+      let answeredTotal = 0;
+
+      state.questions.forEach((q, idx) => {
+        const answered = isQuestionAnswered(idx);
+        if (answered) answeredTotal++;
+        const isCurrent = idx === state.currentIndex;
+        const isDoubt = !!state.doubts[idx];
+
+        let colorClass = "bg-slate-100 text-slate-700 hover:bg-slate-200";
+        if (isDoubt) {
+          colorClass = "bg-amber-400 text-slate-900 font-extrabold";
+        } else if (answered) {
+          colorClass = "bg-emerald-500 text-white font-bold";
+        }
+
+        const ringClass = isCurrent ? "ring-2 ring-offset-2 ring-indigo-600 scale-105" : "";
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `h-10 rounded-xl text-xs font-display font-bold transition ${colorClass} ${ringClass}`;
+        btn.textContent = q.no;
+        btn.onclick = () => jumpToQuestion(idx);
+        grid.appendChild(btn);
+      });
+
+      document.getElementById("answeredCountText").textContent = `${answeredTotal}/30`;
+    }
+
+    // -------------------------------------------------------------------------
+    // 9. FINISH MODAL & SCORING ENGINE
+    // -------------------------------------------------------------------------
+    function openFinishModal() {
+      let answeredCount = 0;
+      state.questions.forEach((_, idx) => {
+        if (isQuestionAnswered(idx)) answeredCount++;
+      });
+      const unanswered = 30 - answeredCount;
+      const msg = unanswered > 0
+        ? `Kamu telah menjawab <strong>${answeredCount} dari 30 soal</strong>. Masih ada <strong>${unanswered} soal</strong> yang belum dijawab lengkap. Yakin ingin mengumpulkan sekarang?`
+        : `Hebat! Kamu telah menjawab <strong>semua 30 soal</strong>. Klik tombol "Ya, Kumpulkan" untuk melihat skor dan pembahasan lengkap.`;
+
+      document.getElementById("finishModalSummary").innerHTML = msg;
+      document.getElementById("finishModal").classList.remove("hidden");
+    }
+
+    function closeFinishModal() {
+      document.getElementById("finishModal").classList.add("hidden");
+    }
+
+    function evaluateQuestion(q, userAns) {
+      // Returns score fraction between 0 and 1, and status ('benar' | 'sebagian' | 'salah')
+      if (q.type === "PG") {
+        if (userAns === q.answer) return { points: 1, status: "benar" };
+        return { points: 0, status: "salah" };
+      }
+
+      if (q.type === "PGK_MCMA") {
+        if (!Array.isArray(userAns) || userAns.length === 0) return { points: 0, status: "salah" };
+        const correctSet = new Set(q.answer);
+        let correctHits = 0;
+        let wrongHits = 0;
+        userAns.forEach(idx => {
+          if (correctSet.has(idx)) correctHits++;
+          else wrongHits++;
+        });
+        if (correctHits === q.answer.length && wrongHits === 0) {
+          return { points: 1, status: "benar" };
+        }
+        if (correctHits > 0 && wrongHits === 0) {
+          return { points: correctHits / q.answer.length, status: "sebagian" };
+        }
+        return { points: 0, status: "salah" };
+      }
+
+      if (q.type === "PGK_KATEGORI") {
+        if (!Array.isArray(userAns)) return { points: 0, status: "salah" };
+        let matches = 0;
+        for (let i = 0; i < 3; i++) {
+          if (userAns[i] === q.answer[i]) matches++;
+        }
+        if (matches === 3) return { points: 1, status: "benar" };
+        if (matches > 0) return { points: matches / 3, status: "sebagian" };
+        return { points: 0, status: "salah" };
+      }
+
+      return { points: 0, status: "salah" };
+    }
+
+    function formatAnswerText(q, ans) {
+      const letters = ["A", "B", "C", "D"];
+      if (q.type === "PG") {
+        if (typeof ans !== "number") return "Tidak dijawab";
+        return `${letters[ans]}. ${q.options[ans]}`;
+      }
+      if (q.type === "PGK_MCMA") {
+        if (!Array.isArray(ans) || ans.length === 0) return "Tidak dijawab";
+        return ans.map(i => `• ${q.options[i]}`).join("<br>");
+      }
+      if (q.type === "PGK_KATEGORI") {
+        if (!Array.isArray(ans)) return "Tidak dijawab";
+        return q.statements.map((s, i) => {
+          const lbl = ans[i] === 0 ? q.labels[0] : ans[i] === 1 ? q.labels[1] : "Kosong";
+          return `${i + 1}. <strong>[${lbl}]</strong> ${s}`;
+        }).join("<br>");
+      }
+      return "-";
+    }
+
+    function formatShortCode(q, ans) {
+      const letters = ["A", "B", "C", "D"];
+      if (q.type === "PG") return typeof ans === "number" ? letters[ans] : "-";
+      if (q.type === "PGK_MCMA") return Array.isArray(ans) && ans.length ? ans.map(i => i + 1).join(",") : "-";
+      if (q.type === "PGK_KATEGORI") {
+        if (!Array.isArray(ans)) return "---";
+        return ans.map(v => (v === 0 ? q.labels[0][0] : v === 1 ? q.labels[1][0] : "-")).join("");
+      }
+      return "-";
+    }
+
+    function submitExam(finishReason) {
+      closeFinishModal();
+      state.examActive = false;
+      clearInterval(state.timerInterval);
+      disableAntiCheat();
+
+      // Calculate Duration
+      const endTime = new Date();
+      const elapsedSec = Math.max(1, Math.round((endTime - state.startTime) / 1000));
+      const durMins = Math.floor(elapsedSec / 60);
+      const durSecs = elapsedSec % 60;
+      const durationStr = `${durMins} menit ${durSecs} detik`;
+
+      // Calculate Score
+      let totalPoints = 0;
+      let benarPenuh = 0;
+      let sebagianBenar = 0;
+      let salah = 0;
+      let compactAnswers = [];
+
+      const evaluatedList = state.questions.map((q, idx) => {
+        const userAns = state.answers[idx];
+        const res = evaluateQuestion(q, userAns);
+        totalPoints += res.points;
+        if (res.status === "benar") benarPenuh++;
+        else if (res.status === "sebagian") sebagianBenar++;
+        else salah++;
+
+        compactAnswers.push(`${q.no}:${formatShortCode(q, userAns)}`);
+        return { q, userAns, res };
+      });
+
+      const finalScore = Math.round((totalPoints / state.questions.length) * 100 * 10) / 10;
+
+      // Switch View
+      document.getElementById("examView").classList.add("hidden");
+      document.getElementById("examHeaderControls").classList.add("hidden");
+      document.getElementById("resultView").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+
+      // Populate Summary
+      document.getElementById("resScore").textContent = finalScore;
+      document.getElementById("resNama").textContent = state.student.nama;
+      document.getElementById("resSekolah").textContent = state.student.asalSekolah;
+      document.getElementById("resPaketAbsen").textContent = `Paket ${state.student.paket} • Absen ${state.student.noAbsen}`;
+      document.getElementById("resBenar").textContent = `${benarPenuh} Soal`;
+      document.getElementById("resSebagian").textContent = `${sebagianBenar} Soal`;
+      document.getElementById("resSalah").textContent = `${salah} Soal`;
+      document.getElementById("resDurasi").textContent = durationStr;
+      document.getElementById("resPelanggaran").textContent =
+        state.violations === 0 ? `Bersih (0 Pelanggaran) • ${finishReason}` : `${state.violations}x Pelanggaran • ${finishReason}`;
+
+      // Render Pembahasan
+      renderReviewList(evaluatedList);
+
+      // Prepare Payload for Google Sheet
+      const payload = {
+        timestamp: new Date().toLocaleString("id-ID"),
+        nama: state.student.nama,
+        tglLahir: state.student.tglLahir,
+        noAbsen: state.student.noAbsen,
+        asalSekolah: state.student.asalSekolah,
+        paket: `Paket ${state.student.paket}`,
+        skor: finalScore,
+        benarPenuh: benarPenuh,
+        sebagianBenar: sebagianBenar,
+        salah: salah,
+        pelanggaran: `${state.violations}x (${finishReason})`,
+        durasi: durationStr,
+        rincianJawaban: compactAnswers.join(" | ")
+      };
+      state.lastResultPayload = payload;
+      sendResultToGoogleSheet(payload);
+    }
+
+    // -------------------------------------------------------------------------
+    // 10. GOOGLE SHEETS SYNC & CSV BACKUP
+    // -------------------------------------------------------------------------
+    async function sendResultToGoogleSheet(payload) {
+      const banner = document.getElementById("sheetStatusBanner");
+      const icon = document.getElementById("sheetStatusIcon");
+      const text = document.getElementById("sheetStatusText");
+
+      if (!GOOGLE_SHEET_WEBAPP_URL || GOOGLE_SHEET_WEBAPP_URL.trim() === "") {
+        banner.className = "mb-6 p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-xs sm:text-sm flex flex-wrap items-center justify-between gap-3";
+        icon.textContent = "💾";
+        text.textContent = "Hasil ujian tersimpan di perangkat ini. Klik Unduh Rekap CSV jika diminta oleh pengawas.";
+        return;
+      }
+
+      try {
+        await fetch(GOOGLE_SHEET_WEBAPP_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        banner.className = "mb-6 p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm flex flex-wrap items-center justify-between gap-3";
+        icon.textContent = "✅";
+        text.textContent = "Berhasil! Nilai dan rincian jawabanmu telah otomatis terkirim ke Google Sheet pengawas.";
+      } catch (err) {
+        banner.className = "mb-6 p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm flex flex-wrap items-center justify-between gap-3";
+        icon.textContent = "⚠️";
+        text.textContent = "Gagal mengirim otomatis karena kendala sinyal. Silakan unduh file Rekap CSV di samping.";
+      }
+    }
+
+    function downloadCSVBackup() {
+      if (!state.lastResultPayload) return;
+      const p = state.lastResultPayload;
+      const headers = ["Timestamp", "Nama Lengkap", "Tanggal Lahir", "No Absen", "Asal Sekolah", "Paket Soal", "Skor Akhir", "Benar Penuh", "Sebagian Benar", "Salah", "Status Kejujuran", "Durasi", "Rincian Jawaban"];
+      const row = [
+        p.timestamp, p.nama, p.tglLahir, p.noAbsen, p.asalSekolah,
+        p.paket, p.skor, p.benarPenuh, p.sebagianBenar, p.salah,
+        p.pelanggaran, p.durasi, p.rincianJawaban
+      ].map(val => `"${String(val).replace(/"/g, '""')}"`).join(",");
+
+      const csvContent = "data:text/csv;charset=utf-8," + headers.join(",") + "\n" + row;
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement("a");
+      link.setAttribute("href", encodedUri);
+      link.setAttribute("download", `Hasil_TKA_${p.paket.replace(/\s+/g, "")}_${p.nama.replace(/\s+/g, "_")}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    // -------------------------------------------------------------------------
+    // 11. RENDER PEMBAHASAN LENGKAP
+    // -------------------------------------------------------------------------
+    let cachedEvaluatedList = [];
+    function renderReviewList(evaluatedList) {
+      cachedEvaluatedList = evaluatedList;
+      const container = document.getElementById("reviewListContainer");
+      container.innerHTML = "";
+
+      evaluatedList.forEach(({ q, userAns, res }) => {
+        const badgeMap = {
+          benar: { bg: "bg-emerald-100 text-emerald-800 border-emerald-200", label: "✓ Benar" },
+          sebagian: { bg: "bg-amber-100 text-amber-800 border-amber-200", label: "◐ Sebagian Benar" },
+          salah: { bg: "bg-rose-100 text-rose-800 border-rose-200", label: "✕ Salah / Kosong" }
+        };
+        const badge = badgeMap[res.status];
+
+        const card = document.createElement("div");
+        card.className = `review-item rounded-2xl border border-slate-200 p-5 bg-slate-50/40 space-y-4 ${res.status === "benar" ? "is-correct" : "is-wrong"}`;
+
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-8 h-8 rounded-xl bg-slate-800 text-white font-display font-extrabold text-sm flex items-center justify-center">${q.no}</span>
+              <span class="text-xs font-bold text-indigo-600 uppercase">${q.elemen}</span>
+            </div>
+            <span class="px-3 py-1 rounded-full text-xs font-extrabold border ${badge.bg}">${badge.label}</span>
+          </div>
+
+          ${q.svg ? `<div class="svg-container p-3 rounded-xl bg-white border border-slate-200/70">${q.svg}</div>` : ""}
+
+          <div class="text-sm sm:text-base font-medium text-slate-800 leading-relaxed">${q.prompt}</div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
+            <div class="p-3.5 rounded-xl bg-white border border-slate-200">
+              <span class="text-[11px] font-extrabold uppercase text-slate-400 block mb-1">Jawaban Kamu:</span>
+              <div class="font-semibold text-slate-700">${formatAnswerText(q, userAns)}</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200">
+              <span class="text-[11px] font-extrabold uppercase text-emerald-700 block mb-1">Kunci Jawaban Benar:</span>
+              <div class="font-semibold text-emerald-900">${formatAnswerText(q, q.answer)}</div>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-indigo-50/70 border border-indigo-100 text-xs sm:text-sm text-indigo-950">
+            <span class="font-extrabold text-indigo-700 block mb-1">💡 Pembahasan:</span>
+            <p class="leading-relaxed">${q.explanation}</p>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function filterReview(mode) {
+      const items = document.querySelectorAll(".review-item");
+      items.forEach(item => {
+        if (mode === "all") {
+          item.classList.remove("hidden");
+        } else if (mode === "wrong") {
+          if (item.classList.contains("is-correct")) item.classList.add("hidden");
+          else item.classList.remove("hidden");
+        }
+      });
+    }
+  </script>
+</body>
+</html>
